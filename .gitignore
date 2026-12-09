@@ -3,12 +3,16 @@ config.py
 *.session
 *.session-journal
 .env
+.streamlit/secrets.toml
 
 # Python
 __pycache__/
 *.pyc
+venv/
+.venv/
 
-# Local outputs that may contain personal handles
+# Raw scraped data and local outputs that may contain personal info
+raw_ads.csv
 data/raw/01_telegram_real_job_ads_report.xlsx
 
 # Search results to review locally
