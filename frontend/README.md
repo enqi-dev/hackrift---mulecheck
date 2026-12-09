@@ -25,3 +25,22 @@ Reports arrive from the bot (and any web client) into the shared
 identified from @handles in the message or from the Telegram username of
 whoever originally sent the forwarded message. User-facing wording shared
 with the bot lives in `bot/messages.py`.
+
+## Deploy online (Streamlit Community Cloud)
+
+One deployment runs **both** the dashboard and @MuleCheckBot (the bot runs in a
+background thread, `frontend/bot_runner.py`), so they share one reports database.
+
+1. share.streamlit.io → sign in with GitHub → **Create app** → *Deploy a public app from GitHub*.
+2. Repository `enqi-dev/hackrift---mulecheck`, branch `main`, main file path `frontend/app.py`.
+3. **Advanced settings → Secrets**:
+   ```toml
+   TELEGRAM_BOT_TOKEN = "123456:ABC..."
+   MULECHECK_RUN_BOT = "1"
+   ```
+4. Deploy. The first load takes about a minute (installing, then training the checker).
+
+`frontend/requirements.txt` and `frontend/packages.txt` (Tesseract, for screenshots) are
+installed automatically. **Stop any bot running on a laptop first**: Telegram allows only one
+copy per token. Free apps sleep after a long time with no visitors, which also stops the bot;
+opening the link wakes it. Reports saved online reset when the app restarts.

@@ -7,6 +7,11 @@ The product itself is the Telegram bot, @MuleCheckBot.
 """
 import streamlit as st
 
+from bot_runner import start_bot_once
+
+# Online only: also run @MuleCheckBot in this process (off unless MULECHECK_RUN_BOT=1).
+start_bot_once()
+
 pg = st.navigation([
     st.Page("views/dashboard.py", title="Dashboard", icon="📡", default=True),
 ])
