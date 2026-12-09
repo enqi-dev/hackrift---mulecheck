@@ -48,3 +48,30 @@ For it to read group messages: @BotFather → `/setprivacy` → choose the bot �
 ## Privacy
 Reported messages are stored in `data/reports.db` (git-ignored). The bot never messages anyone
 except the person who wrote to it.
+
+## SafeJobs channel and Patrol (`bot/patrol.py`)
+Youth follow one channel that has every part-time job with the mule ads removed. Patrol reads the
+public channels in `channels.txt` and, for each new job ad (scored by the same `MuleCheckService`):
+
+| Result | What Patrol does |
+|---|---|
+| 🟢 GREEN | Posts it to the SafeJobs channel, with a link to the original post |
+| 🟡 AMBER | Posts it with the warning signs and "ask them" questions |
+| 🔴 RED | Does **not** post it. Logs it to `data/patrol_red_log.csv` so a person can report it to ScamShield (nothing is reported automatically) |
+
+Phone numbers are removed from reposted ads. Only public channels are read, slowly.
+
+**Set up:** create a public channel, add the bot as an **admin** with "Post messages", and put
+`SAFEJOBS_CHANNEL = "@your_channel"` in `config.py`. Patrol also needs the `api_id` / `api_hash` and
+`session.session` login you already use for `scripts/collect_ads_multi.py`, plus `pip install telethon`.
+
+```
+python -m bot.patrol --dry-run     # shows what it would post, posts nothing
+python -m bot.patrol --once        # one real pass
+python -m bot.patrol               # keep running, every 5 minutes
+```
+
+## Quiet in groups
+In groups the bot only checks messages that are at least 40 characters and look like a job ad or a
+money/ID request (`bot/group_filter.py`), skips an ad it has already seen in the last 24 h, and warns at
+most once per group every 15 seconds. Message text is not stored (only a hash, in memory).

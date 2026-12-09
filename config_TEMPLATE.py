@@ -8,3 +8,4 @@ api_hash = "PASTE_TELEGRAM_API_HASH"       # Telegram api_hash
 ADAPTION_API_KEY = "PASTE_ADAPTION_KEY"    # Adaption API key (for later)
 EXA_API_KEY = "PASTE_EXA_KEY"              # Exa API key
 TELEGRAM_BOT_TOKEN = "PASTE_BOT_TOKEN"     # from @BotFather (/newbot) - for bot/telegram_bot.py
+SAFEJOBS_CHANNEL = "@PASTE_CHANNEL"        # SafeJobs channel for bot/patrol.py (the bot must be an admin)
