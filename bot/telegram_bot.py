@@ -92,6 +92,8 @@ def origin_handle(msg) -> str | None:
         return None
     if o.type == "user":
         u = o.sender_user
+        if msg.from_user and u.id == msg.from_user.id:
+            return None                     # they forwarded their own message: not a recruiter
         return f"@{u.username.lower()}" if u.username else f"tg:{u.id}"
     if o.type == "hidden_user":
         return o.sender_user_name           # user hid their account: we only get the name

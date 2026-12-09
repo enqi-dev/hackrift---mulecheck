@@ -80,7 +80,8 @@ def live():
             head += f"  ·  {r['handles']}"
         with st.container(border=True):
             st.markdown(f"**{head}**")
-            st.write(r["text"][:280] + ("…" if len(r["text"]) > 280 else ""))
+            preview = r["text"][:280] + ("…" if len(r["text"]) > 280 else "")
+            st.markdown(preview.replace("$", "\\$"))   # "$250-$400" would otherwise render as maths
     st.caption(f"Updated {datetime.now().strftime('%H:%M:%S')} · refreshes every 5 seconds")
 
 
