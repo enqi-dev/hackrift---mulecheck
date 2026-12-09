@@ -1,0 +1,11 @@
+Engine-level check (backend/engine.py check(): rules + thresholds + awareness guard), data v3.
+STAND-IN: the probability comes from the stdlib TF-IDF+LR (results/v3/model.json style),
+not scikit-learn, because the sandbox had no scikit-learn. Re-run `python scripts/eval_engine.py`
+with scikit-learn installed for the real numbers. Real cases are held out of training.
+
+set                           n   RED  AMBER  GREEN
+benign chat (all GREEN)      42     0      3     39
+probes RED                   18    17      1      0
+probes GREEN                 18     0      3     15
+real cases (all RED)         46    36      6      4
+real GREEN ads              791     1     82    708
