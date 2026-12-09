@@ -202,6 +202,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=DATA)
     ap.add_argument("--probes", default=os.path.join(ROOT, "data", "eval", "probes.csv"))
+    ap.add_argument("--benign", default=os.path.join(ROOT, "data", "eval", "benign_chat_test.csv"))
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--test-frac", type=float, default=0.2)
     ap.add_argument("--out", default=os.path.join(ROOT, "results"))
@@ -271,6 +272,14 @@ def main():
     # -------- final model: train on all rows, save
     final = TfidfLR(seed=a.seed).fit(texts, [r["y"] for r in rows])
     final.save(os.path.join(a.out, "model.json"))
+    # -------- E. held-out benign chat (all GREEN; every flagged row is a false alarm)
+    if os.path.exists(a.benign):
+        bn = list(csv.DictReader(open(a.benign, encoding="utf-8")))
+        bp = [final.proba(r["text"]) for r in bn]
+        report["E_benign_chat"] = {"n": len(bn), "false_alarms_at_0.5": sum(x >= 0.5 for x in bp),
+                                   "false_alarm_rate": round(sum(x >= 0.5 for x in bp) / len(bn), 4),
+                                   "flagged": [r["text"][:90] for r, x in zip(bn, bp) if x >= 0.5][:10]}
+
     # -------- D. independent hand-written probes (never in training data)
     probes = list(csv.DictReader(open(a.probes, encoding="utf-8")))
     py = [int(r["y_mule"]) for r in probes]

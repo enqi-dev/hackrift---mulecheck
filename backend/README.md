@@ -4,7 +4,7 @@ This replaces the **mock** checker in `frontend/api_client.py` with the real one
 
 ## How it decides
 1. **Rules** find the 6 mule behaviours and quote the exact words (e.g. *"transfer it to my boss"*).
-2. **ML model** (TF-IDF + logistic regression, trained on `data/final/mulecheck_data.csv` plus the 825 v2 rows in `data/ml/mulecheck_ml_ready_v2.csv`) gives a risk score and catches new wording.
+2. **ML model** (TF-IDF + logistic regression, trained on `data/final/mulecheck_data.csv` plus the 1,605 synthetic rows in `data/ml/mulecheck_ml_ready_v3.csv` (v2 + benign and mule chat)) gives a risk score and catches new wording.
 3. **Look-alikes** count similar RED examples (`seen_count`) and find the closest real police/news case.
 
 | Result | When |
