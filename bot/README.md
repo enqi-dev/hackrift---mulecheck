@@ -7,6 +7,7 @@ Youth forward a job ad or chat (or send a **screenshot**) to the bot and get:
 | Command | What it does |
 |---|---|
 | *(forward / paste / screenshot)* | Check the message |
+| `/jobs` or `/jobs event` | Real part-time jobs, already checked (same feed as the SafeJobs page) |
 | `/practice` | Chat with a fake recruiter, then see the tricks they used |
 | `/help` | Already said yes? What to do now |
 | `/stop` | Leave practice mode |

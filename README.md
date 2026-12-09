@@ -36,10 +36,11 @@ MuleCheck reads a job ad or chat and tells youth, in simple words:
 
 ### Main features
 1. **📱 Telegram bot.** Forward a message or send a screenshot, get the result where recruiting happens. One-tap Report, `/practice` (chat with a fake recruiter) and `/help` (already said yes?). See [bot/README.md](bot/README.md).
-2. **"What happens to you" timeline.** Real consequences from real Singapore cases.
-3. **👥 "Seen before" + 📡 Live Reports.** Every report (Telegram or web) goes into one shared database. Reworded copies of a reported message, and reported recruiter handles, are flagged for the next person.
-4. **💔 Love scam check** *(early version)*. Spots when an online "partner" asks you to move money or share your account. See [docs/LOVE_SCAM.md](docs/LOVE_SCAM.md).
-5. **🌐 Website** with three pages: **Check a message** (text or screenshot), **Live Reports** and **Results**.
+2. **✅ SafeJobs.** Real part-time ads from public SG Telegram job channels, each one checked: mule ads blocked, AMBER ads come with questions to ask, and ads from recruiters that users reported are blocked live. On the website and in the bot (`/jobs`, or "Show me safe jobs instead" after a RED result).
+3. **"What happens to you" timeline.** Real consequences from real Singapore cases.
+4. **👥 "Seen before" + 📡 Live Reports.** Every report (Telegram or web) goes into one shared database. Reworded copies of a reported message, and reported recruiter handles, are flagged for the next person.
+5. **💔 Love scam check** *(early version)*. Spots when an online "partner" asks you to move money or share your account. See [docs/LOVE_SCAM.md](docs/LOVE_SCAM.md).
+6. **🌐 Website** with four pages: **Check a message** (text or screenshot), **SafeJobs**, **Live Reports** and **Results**.
 
 ---
 
@@ -180,7 +181,7 @@ python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --seed 42 -
 - [x] 20 real love scam cases added (`scam_type = love_scam`)
 - [x] Love scam training chats added (605 after removing near-duplicates)
 - [ ] Train the MuleCheck model with Adaption
-- [x] Website: checker (text + screenshots), Live Reports, Results
+- [x] Website: checker (text + screenshots), SafeJobs, Live Reports, Results
 - [x] Telegram bot (text + screenshots, report button, practice mode)
 - [x] Shared reports database + Live Reports dashboard
 
