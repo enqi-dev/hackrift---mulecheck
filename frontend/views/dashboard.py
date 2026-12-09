@@ -17,14 +17,18 @@ from datetime import datetime, timezone
 import pandas as pd
 import streamlit as st
 
-from api_client import get_stats
-from ui import DOT, card, link_button, md, msg, page_setup, table
+from ui import badge, esc, icon, link_button, msg, page_setup, section, table
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 METRICS = os.path.join(ROOT, "models", "metrics.json")
 SHOWN = 5          # report cards shown before "show older"
 
 page_setup("Dashboard")
+
+
+def html(s: str):
+    """Raw HTML on one line, so markdown never reads indents as code or $ as maths."""
+    st.markdown(" ".join(s.split()).replace("$", "&#36;"), unsafe_allow_html=True)
 
 
 def ago(iso: str) -> str:
@@ -60,71 +64,87 @@ def group_reports(recent: list) -> list:
     return out
 
 
-def report_card(r: dict):
-    chips = [f"<span class='mc-dot'>{DOT.get(r['level'], '⬜')}</span><b>{r['level'] or '—'}</b>",
-             f"<span class='mc-chip'>🕒 {ago(r['created_at'])}</span>",
-             f"<span class='mc-chip'>via {r['channel']}</span>"]
+def stat(icon_name: str, label: str, value, foot: str = "", bar: float = None,
+         colour: str = "#2AABEE") -> str:
+    bar_html = (f"<div class='mc-bar'><i style='width:{bar:.0%};background:{colour}'></i></div>"
+                if bar is not None else "")
+    foot_html = f"<div class='f'>{foot}</div>" if foot else ""
+    return (f"<div class='mc-stat'><div class='l'>{icon(icon_name, 15)}{label}</div>"
+            f"<div class='v'>{value}</div>{bar_html}{foot_html}</div>")
+
+
+def report_card(r: dict) -> str:
+    level = r["level"] or ""
+    meta = [badge(level),
+            f"<span class='m'>{icon('clock', 13)}{ago(r['created_at'])}</span>",
+            f"<span class='m'>{icon('send', 13)}via {esc(str(r['channel']).capitalize())}</span>"]
     if r["times"] > 1:
-        chips.append(f"<span class='mc-chip mc-hot'>📣 reported {r['times']}×</span>")
-    chips += [f"<span class='mc-chip'>👤 {h}</span>" for h in sorted(r["handles"])]
-    with card():
-        st.markdown(" ".join(chips), unsafe_allow_html=True)
-        text = r["text"].strip()
-        st.markdown(md(text[:280] + ("…" if len(text) > 280 else "")))
-        if r.get("behaviours"):
-            st.caption("⚠️ Asks you to: " + " · ".join(x for x in r["behaviours"].split(",") if x))
+        meta.append(f"<span class='m hot'>{icon('repeat', 13)}Reported {r['times']} times</span>")
+    text = r["text"].strip()
+    text = text[:280] + ("…" if len(text) > 280 else "")
+    tags = [f"<span class='mc-tag'>{icon('user', 12)}{esc(h)}</span>" for h in sorted(r["handles"])]
+    tags += [f"<span class='mc-tag ask'>{icon('alert', 12)}{esc(x[0].upper() + x[1:])}</span>"
+             for x in (r.get("behaviours") or "").split(",") if x]
+    return (f"<div class='mc-rep {level.lower()}'><div class='mc-rep-top'>{''.join(meta)}</div>"
+            f"<div class='mc-rep-body'>{esc(text).replace(chr(10), '<br>')}</div>"
+            f"<div class='mc-rep-foot'>{''.join(tags)}</div></div>")
 
 
 # ---- 1. what is this --------------------------------------------------------
-st.markdown("# 🛡️ MuleCheck: live scam reports")
-st.markdown(
-    "Scammers recruit Singapore youth as **money mules** through fake jobs and online "
-    f"\"love\". Anyone can forward a suspicious message to **{msg.BOT_HANDLE}** on Telegram "
-    "for an instant check. When they tap **Report it**, it shows up here, so everyone can "
-    "see which senders and tricks are going around right now.")
-st.markdown(
-    "<div class='mc-flow'>"
-    "<div class='mc-step'><div class='big'>📩</div><b>Forward</b><br>a job offer, DM or screenshot to the bot</div>"
-    "<div class='mc-arrow'>→</div>"
-    "<div class='mc-step'><div class='big'>🔎</div><b>Get a verdict</b><br>🔴 / 🟠 / 🟢, the red flags, and what happens if you say yes</div>"
-    "<div class='mc-arrow'>→</div>"
-    "<div class='mc-step'><div class='big'>📣</div><b>Report it</b><br>it lands here, and the next person gets a "
-    "\"seen before\" warning</div>"
-    "</div>", unsafe_allow_html=True)
-c1, c2, _ = st.columns([1.2, 1, 1.3])
+html(f"""
+<div class='mc-brand'><div class='mc-logo'>{icon('shield', 20)}</div><b>MuleCheck</b>
+  <span class='mc-live'><i></i>Live</span></div>
+<div class='mc-h1'>Stop money mule scams <span>before</span> they start.</div>
+<div class='mc-lead'>Scammers recruit Singapore youth as money mules through fake jobs and online
+"love". Anyone can forward a suspicious message to <b>{msg.BOT_HANDLE}</b> on Telegram for an
+instant check. Every report shows up here, so everyone can see which senders and tricks are going
+around right now.</div>
+<div class='mc-steps'>
+  <div class='mc-stepc'><div class='n'>{icon('send', 20)}<small>01</small></div>
+    <b>Forward it</b><p>Send the job offer, DM or a screenshot to the bot.</p></div>
+  <div class='mc-stepc'><div class='n'>{icon('search', 20)}<small>02</small></div>
+    <b>Get a verdict</b><p>High risk, check first or looks normal, with the red flags and what
+    happens if you say yes.</p></div>
+  <div class='mc-stepc'><div class='n'>{icon('megaphone', 20)}<small>03</small></div>
+    <b>Report it</b><p>It lands here, and the next person who gets it is warned it was seen
+    before.</p></div>
+</div>
+""")
+c1, c2, _ = st.columns([1.1, 1, 1.4])
 with c1:
-    link_button(f"💬 Try it: open {msg.BOT_HANDLE}", msg.BOT_URL, type="primary")
+    link_button(f"Try {msg.BOT_HANDLE}", msg.BOT_URL, type="primary", icon=":material/send:")
 with c2:
-    link_button("🚔 Report to ScamShield", msg.SCAMSHIELD_URL)
+    link_button("Report to ScamShield", msg.SCAMSHIELD_URL, icon=":material/local_police:")
 
 
 # ---- 2 + 3. live -------------------------------------------------------------
 @st.fragment(run_every=5)
 def live():
+    from api_client import get_stats
     stats = get_stats()
+    html(section("activity", "Right now", "Updates every 5 seconds from the reports the bot collects."))
     if stats is None:
         st.warning("The live numbers need the real checker running in this app "
                    "(pip install -r backend/requirements.txt).")
         return
 
-    st.markdown("## 📡 Right now")
-    st.caption("Updates every 5 seconds from the reports database the bot writes to.")
-    m1, m2, m3 = st.columns(3)
-    m1.metric("📣 Scams reported", stats["total"])
-    m2.metric("🕒 In the last 24 hours", stats["last_24h"])
-    m3.metric("🚩 Senders flagged", stats.get("senders_total", len(stats["top_handles"])),
-              help="Different recruiter / love-scam usernames named in reports.")
+    senders = stats.get("senders_total", len(stats["top_handles"]))
+    html("<div class='mc-stats'>"
+         + stat("megaphone", "Scams reported", stats["total"])
+         + stat("clock", "In the last 24 hours", stats["last_24h"])
+         + stat("flag", "Senders flagged", senders)
+         + "</div>")
 
     if not stats["total"]:
-        st.info(f"Nothing reported yet. Forward a scam message to {msg.BOT_HANDLE} on "
-                "Telegram and tap **Report it**. It appears here within 5 seconds.")
+        html(f"<div class='mc-empty' style='margin-top:12px'>No reports yet. Forward a scam "
+             f"message to <b>{msg.BOT_HANDLE}</b> and tap <b>Report it</b>. It appears here "
+             f"within 5 seconds.</div>")
         return
 
     left, right = st.columns(2, gap="large")
     with left:
-        st.markdown("### 🚩 Senders to flag")
-        st.caption("Usernames from the reported messages, or whoever first sent a forwarded "
-                   "one. Bot users who message them get warned.")
+        html(section("flag", "Senders to flag",
+                     "Usernames named in reports. Anyone who checks a message from them is warned."))
         if stats["top_handles"]:
             top = pd.DataFrame(stats["top_handles"])
             top["last_seen"] = top["last_seen"].map(ago) if "last_seen" in top else ""
@@ -135,54 +155,57 @@ def live():
                 "last_seen": st.column_config.TextColumn("Last reported"),
             })
         else:
-            st.info("No usernames in the reports yet.")
+            html("<div class='mc-empty'>No usernames in the reports yet.</div>")
     with right:
-        st.markdown("### 🎯 What they ask you to do")
-        st.caption("The money-mule move behind each report. Any one of these is a crime "
-                   "if you go along with it.")
+        html(section("alert", "What they ask you to do",
+                     "Going along with any of these makes you a money mule, which is a crime."))
         if stats["behaviours"]:
             beh = pd.DataFrame(list(stats["behaviours"].items()), columns=["what", "n"])
             beh["what"] = beh["what"].str[0].str.upper() + beh["what"].str[1:]
             table(beh, column_config={
-                "what": st.column_config.TextColumn("They ask you to…"),
+                "what": st.column_config.TextColumn("They ask you to"),
                 "n": st.column_config.ProgressColumn(
                     "Reports", format="%d", min_value=0, max_value=int(beh["n"].max())),
             })
         else:
-            st.info("The reports so far are love scams asking for your own money.")
+            html("<div class='mc-empty'>The reports so far are love scams asking for your own "
+                 "money.</div>")
 
-    st.markdown("### 📥 Latest reports")
-    st.caption("Newest first. The 👤 sender is who sent or posted the scam, never who reported it.")
+    html(section("inbox", "Latest reports",
+                 "Newest first. The sender is whoever sent or posted the scam, never the person "
+                 "who reported it."))
     cards = group_reports(stats["recent"])
-    for r in cards[:SHOWN]:
-        report_card(r)
+    html("".join(report_card(r) for r in cards[:SHOWN]))
     if len(cards) > SHOWN:
         with st.expander(f"Show {len(cards) - SHOWN} older reports"):
-            for r in cards[SHOWN:]:
-                report_card(r)
+            html("".join(report_card(r) for r in cards[SHOWN:]))
 
 
 live()
 
 
 # ---- 4. can I trust it --------------------------------------------------------
-st.markdown("## ✅ Can you trust the checker?")
+html(section("check", "Can you trust the checker?",
+             "Tested on real messages it never saw while learning. It would rather say "
+             "<b>check first</b> than call a real job a scam."))
 try:
     with open(METRICS, encoding="utf-8") as f:
         b = json.load(f)["B_real_world"]
     o, src = b["overall"], b["by_source"]
-    love = src.get("real_case/love_scam/RED", {})
-    caught = o["tp"] + o["fn"]
-    a1, a2, a3 = st.columns(3)
-    a1.metric("🔴 Real scam cases caught", f"{o['tp']} / {caught}  ({o['tp'] / caught:.0%})",
-              help="Singapore police and news cases. The checker never saw them while learning.")
-    a2.metric("🟢 False alarms on real job ads", f"{o['fp']} / {o['fp'] + o['tn']}",
-              help="Real job ads from Singapore Telegram channels and job boards.")
+    love = src.get("real_case/love_scam/RED")
+    caught, ads = o["tp"] + o["fn"], o["fp"] + o["tn"]
+    cards = [stat("shield", "Real scam cases caught", f"{o['tp']}<small>/ {caught}</small>",
+                  "Singapore police and news cases", o["tp"] / caught, "#2AABEE"),
+             stat("check", "False alarms on real jobs", f"{o['fp']}<small>/ {ads}</small>",
+                  "Real ads from SG Telegram channels and job boards", o["fp"] / ads, "#22c55e")]
     if love:
-        a3.metric("💔 Love scams caught", f"{love['correct']} / {love['n']}  ({love['accuracy']:.0%})",
-                  help="The hardest kind: the ask comes after weeks of chatting.")
-    st.caption(f"Tested on {o['n']} real messages kept out of training. It would rather miss "
-               "a scam than call a real job a scam, so when in doubt it says 🟠 and tells you "
-               "what to ask.")
-except (OSError, KeyError, ValueError):
+        cards.append(stat("alert", "Love scams caught",
+                          f"{love['correct']}<small>/ {love['n']}</small>",
+                          "The hardest kind: the ask comes after weeks of chatting",
+                          love["accuracy"], "#f5a623"))
+    html("<div class='mc-stats'>" + "".join(cards) + "</div>")
+except (OSError, KeyError, ValueError, ZeroDivisionError):
     st.caption("Test results not found (models/metrics.json).")
+
+html(f"<div class='mc-foot'>Need help now? Anti-Scam Helpline <b>{msg.HELPLINE}</b> · "
+     f"Emergency <b>{msg.EMERGENCY}</b> · MuleCheck gives guidance, not legal advice.</div>")
