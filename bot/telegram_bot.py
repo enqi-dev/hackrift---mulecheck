@@ -26,6 +26,7 @@ from telegram.ext import (Application, CallbackQueryHandler, CommandHandler,  # 
                           ContextTypes, MessageHandler, filters)
 
 from backend.ocr import image_to_text, ocr_available  # noqa: E402
+from bot.group_filter import GroupFilter  # noqa: E402
 from backend.service import MuleCheckService  # noqa: E402
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
@@ -78,6 +79,7 @@ PRACTICE = {
 }
 
 service: MuleCheckService = None   # loaded in main()
+group_filter = GroupFilter()       # keeps the bot quiet in groups (length, ad cues, repeats, cooldown)
 
 
 # ---------------------------------------------------------------------- helpers
@@ -151,11 +153,15 @@ def result_buttons(key: str, level: str):
 
 async def run_check(update: Update, ctx: ContextTypes.DEFAULT_TYPE, text: str, from_screenshot=False):
     msg = update.effective_message
+    private = msg.chat.type == ChatType.PRIVATE
+    if not private and not group_filter.should_check(msg.chat_id, text):
+        return   # groups: ignore chatter, short messages and repeats
     handle = origin_handle(msg)
     r = await asyncio.to_thread(service.check, text, handle)
-    private = msg.chat.type == ChatType.PRIVATE
     if not private and r["level"] != "RED":
         return   # in group chats, stay quiet unless it's RED
+    if not private and not group_filter.may_warn(msg.chat_id):
+        return   # at most one warning per group every 15 s
     key = uuid.uuid4().hex[:10]   # callback_data is limited to 64 bytes, so keep the text here
     ctx.bot_data[key] = {"text": text, "handle": handle, "reply": r["safe_reply"], "reported": False}
     await msg.reply_html(format_result(r, from_screenshot), reply_markup=result_buttons(key, r["level"]),

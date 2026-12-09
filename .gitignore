@@ -19,3 +19,7 @@ data/raw/01_telegram_real_job_ads_report.xlsx
 data/exa_*.csv
 # Shared reports database (contains user-submitted messages)
 data/reports.db
+
+# Patrol state and logs
+data/patrol_state.json
+data/patrol_red_log.csv

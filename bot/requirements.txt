@@ -1,0 +1,4 @@
+# Group bot: no extra packages (standard library only) besides the engine's own:
+#   pip install -r backend/requirements.txt
+# Patrol (reads public channels):
+telethon
