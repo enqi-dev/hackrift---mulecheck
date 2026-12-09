@@ -57,6 +57,7 @@ div[data-testid="stForm"], .mc-card {{
 .mc-chip {{ display: inline-block; background: #1c2a3a; border: 1px solid #2c3e50;
     border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; color: #b9cbd9; margin-right: 6px; }}
 .mc-dot {{ font-size: 1.05rem; }}
+.mc-hot {{ background: #3a1f1c; border-color: #e74c3c; color: #ffb4a8; }}
 
 /* flow diagram */
 .mc-flow {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 1rem 0; }}
@@ -64,6 +65,7 @@ div[data-testid="stForm"], .mc-card {{
     border-radius: 16px; padding: 12px 14px; text-align: center; font-size: 0.9rem; }}
 .mc-step .big {{ font-size: 1.6rem; }}
 .mc-arrow {{ align-self: center; color: {ACCENT}; font-size: 1.4rem; font-weight: 700; }}
+@media (max-width: 640px) {{ .mc-arrow {{ display: none; }} }}
 </style>
 """
 
@@ -82,9 +84,27 @@ def page_setup(title: str):
     st.markdown(CSS, unsafe_allow_html=True)
     with st.sidebar:
         st.markdown(f"## 🛡️ MuleCheck")
-        st.link_button(f"Try it on Telegram: {msg.BOT_HANDLE}", msg.BOT_URL,
-                       type="primary", width="stretch")
+        link_button(f"Try it on Telegram: {msg.BOT_HANDLE}", msg.BOT_URL, type="primary")
         st.caption(f"Scam help: Anti-Scam Helpline **{msg.HELPLINE}** · Emergency **{msg.EMERGENCY}**")
+
+
+# width="stretch" only exists from Streamlit 1.46; older installs (e.g. Anaconda's
+# 1.39) crash on it, and newer ones warn about use_container_width. Support both.
+NEW_ST = tuple(int(x) for x in st.__version__.split(".")[:2]) >= (1, 46)
+
+
+def link_button(label: str, url: str, **kw):
+    """Full-width link button on old and new Streamlit."""
+    if NEW_ST:
+        return st.link_button(label, url, width="stretch", **kw)
+    return st.link_button(label, url, use_container_width=True, **kw)
+
+
+def table(df, **kw):
+    """Full-width dataframe without the index column, on old and new Streamlit."""
+    if NEW_ST:
+        return st.dataframe(df, width="stretch", hide_index=True, **kw)
+    return st.dataframe(df, use_container_width=True, hide_index=True, **kw)
 
 
 def card():

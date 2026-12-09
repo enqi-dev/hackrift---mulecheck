@@ -1,8 +1,17 @@
 # MuleCheck dashboard (Streamlit)
 
-One tab: live reports of scams users reported, the recruiter / love-scam
-**senders to flag** (usernames), what the scams ask for, and the checker's
-headline numbers. The product itself is the Telegram bot, **@MuleCheckBot**.
+One tab, top to bottom:
+
+1. **What is this**: one sentence, the forward → verdict → report flow, and
+   buttons to open **@MuleCheckBot** (the product) and ScamShield.
+2. **Right now**: live counts, the **senders to flag** (usernames, how often,
+   when last reported) and what the scams ask you to do.
+3. **Latest reports**: newest first; the same message reported again is one
+   card marked "reported N×".
+4. **Can you trust the checker?**: results on real cases kept out of training
+   (`models/metrics.json`).
+
+Works on Streamlit 1.36+ (old installs such as Anaconda's 1.39 included).
 
 Run from the **repo root** (the dark theme in `.streamlit/config.toml` is
 picked up there):
