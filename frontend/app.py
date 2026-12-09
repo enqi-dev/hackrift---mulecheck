@@ -6,9 +6,9 @@ and the live view of what everyone has reported.
 import streamlit as st
 
 pg = st.navigation([
-    st.Page("pages/check.py", title="Check a message", icon="🔍", default=True),
-    st.Page("pages/safejobs.py", title="SafeJobs", icon="✅"),
-    st.Page("pages/live_reports.py", title="Live Reports", icon="📡"),
-    st.Page("pages/results.py", title="Results", icon="📈"),
+    st.Page("views/check.py", title="Check a message", icon="🔍", default=True),
+    st.Page("views/safejobs.py", title="SafeJobs", icon="✅"),
+    st.Page("views/live_reports.py", title="Live Reports", icon="📡"),
+    st.Page("views/results.py", title="Results", icon="📈"),
 ])
 pg.run()
