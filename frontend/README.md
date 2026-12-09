@@ -14,5 +14,7 @@ MULECHECK_API_URL=http://localhost:8000 streamlit run app.py
 
 The backend must implement `POST /check`; the JSON contract is documented at the top of `api_client.py`.
 
-Pages: Check an Ad, SafeJobs, Recruiter Simulator, Results (placeholder numbers), In too deep?
-Mock parts to replace: `_mock_check` (backend), `SAMPLE_ADS` (Patrol output), `SCRIPT` in the simulator (Adaption model), numbers in Results.
+Pages (set in `app.py`): **Check a message** (landing page, text or screenshot), **SafeJobs**, **Live Reports**, **Results**.
+SafeJobs uses `backend/safejobs.py`, the same feed as the bot's `/jobs`.
+Youth-facing extras (recruiter practice, "already said yes?") live in the Telegram bot as `/practice` and `/help`.
+The Telegram link defaults to https://t.me/MuleCheckBot; override it with `MULECHECK_BOT_URL`.

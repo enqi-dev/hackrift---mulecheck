@@ -95,6 +95,10 @@ class ReportStore:
         return {"reports_total": total, "reports_7d": week, "best_match": round(best, 2),
                 "handles": handles, "handle_reports": handle_counts}
 
+    def reported_handles(self) -> set:
+        with self._db() as db:
+            return {r[0] for r in db.execute("SELECT DISTINCT handle FROM report_handles")}
+
     # ------------------------------------------------------------------
     def stats(self) -> dict:
         """Numbers for the live dashboard."""

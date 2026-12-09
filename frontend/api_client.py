@@ -145,6 +145,19 @@ def report_ad(text: str) -> dict:
     return svc.report(text, channel="web")
 
 
+_feed = None
+
+
+def get_safejobs():
+    """SafeJobs feed (backend/safejobs.py), built once. None in mock or API mode."""
+    global _feed
+    svc = None if API_URL else get_service()
+    if svc and _feed is None:
+        from backend.safejobs import SafeJobsFeed
+        _feed = SafeJobsFeed(svc)
+    return _feed
+
+
 def get_stats() -> dict | None:
     """Live numbers for the dashboard. None in mock mode."""
     if API_URL:

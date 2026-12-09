@@ -14,6 +14,7 @@ import asyncio
 import html
 import logging
 import os
+import re
 import sys
 import uuid
 
@@ -26,6 +27,7 @@ from telegram.ext import (Application, CallbackQueryHandler, CommandHandler,  # 
                           ContextTypes, MessageHandler, filters)
 
 from backend.ocr import image_to_text, ocr_available  # noqa: E402
+from backend.safejobs import SafeJobsFeed  # noqa: E402
 from bot.group_filter import GroupFilter  # noqa: E402
 from backend.service import MuleCheckService  # noqa: E402
 
@@ -52,7 +54,7 @@ HELP_TEXT = (
     "<i>MuleCheck gives guidance, not legal advice.</i>"
 )
 
-# Same scenarios as the web Recruiter Simulator
+# Training scenarios for /practice
 PRACTICE = {
     "job": {
         "name": "💼 Telegram job recruiter",
@@ -79,6 +81,8 @@ PRACTICE = {
 }
 
 service: MuleCheckService = None   # loaded in main()
+feed: SafeJobsFeed = None          # loaded in main()
+JOBS_PER_PAGE = 3
 group_filter = GroupFilter()       # keeps the bot quiet in groups (length, ad cues, repeats, cooldown)
 
 
@@ -148,8 +152,10 @@ def result_buttons(key: str, level: str):
     else:
         rows = [[Btn("💬 Safe reply", callback_data=f"reply:{key}"),
                  Btn("📣 Report it", callback_data=f"report:{key}")],
-                [Btn("🆘 I already said yes", callback_data="help"),
-                 Btn("🚨 ScamShield", url=SCAMSHIELD_URL)]]
+                [Btn("🚔 Report to police (ScamShield)", url=SCAMSHIELD_URL)],
+                [Btn("🆘 I already said yes", callback_data="help")]]
+        if level == "RED":
+            rows.append([Btn("✅ Show me safe jobs instead", callback_data="jobs:0")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -176,6 +182,7 @@ async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
             "Got a job offer or a message asking you to use your bank account, Singpass or SIM?\n\n"
             "👉 <b>Forward it to me</b>, paste it, or send a <b>screenshot</b>. I'll tell you if it's a "
             "money mule trap and what would happen to you.\n\n"
+            "/jobs  real part-time jobs, already checked (try /jobs event)\n"
             "/practice  chat with a fake recruiter and spot the tricks\n"
             "/help  already said yes? what to do now")
     rows = [[Btn("📊 Live reports", url=WEB_URL)]] if WEB_URL.startswith("https://") else None
@@ -184,6 +191,34 @@ async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 async def help_cmd(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await update.effective_message.reply_html(HELP_TEXT)
+
+
+async def send_jobs(msg, ctx: ContextTypes.DEFAULT_TYPE, offset: int = 0):
+    search = ctx.user_data.get("jobs_q", "")
+    view = await asyncio.to_thread(feed.jobs, ("GREEN", "AMBER"), search)
+    if view.empty:
+        return await msg.reply_html(f"No checked jobs match <b>{esc(search)}</b>. Try /jobs on its own.")
+    page = view.iloc[offset:offset + JOBS_PER_PAGE]
+    head = f"✅ <b>SafeJobs</b>{f' for “{esc(search)}”' if search else ''}: real ads from SG Telegram " \
+           f"job channels, already checked. Mule ads are hidden.\n"
+    parts = [head]
+    for i, (_, ad) in enumerate(page.iterrows(), offset + 1):
+        text = re.sub(r"\n\s*\n+", "\n", ad["text"].strip())   # drop blank lines
+        text = esc(text[:350] + ("…" if len(text) > 350 else ""))
+        block = f"<b>{i}. {EMOJI[ad['level']]} {ad['level']}</b>  <i>{esc(ad['channel'])}</i>\n{text}"
+        if ad["level"] == "AMBER" and ad["questions"]:
+            block += f"\n❓ <i>Ask first: {esc(ad['questions'][0])}</i>"
+        parts.append(block)
+    parts.append(f"<i>Showing {offset + 1}-{offset + len(page)} of {len(view)}. "
+                 f"Never give anyone your bank account, Singpass or OTP, even for a real job.</i>")
+    nxt = offset + JOBS_PER_PAGE
+    kb = InlineKeyboardMarkup([[Btn("➡️ More jobs", callback_data=f"jobs:{nxt}")]]) if nxt < len(view) else None
+    await msg.reply_html("\n\n".join(parts)[:4000], reply_markup=kb, disable_web_page_preview=True)
+
+
+async def jobs(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
+    ctx.user_data["jobs_q"] = " ".join(ctx.args or []).strip()
+    await send_jobs(update.message, ctx)
 
 
 async def practice(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -256,6 +291,11 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if action == "help":
         await q.answer()
         return await q.message.reply_html(HELP_TEXT)
+    if action == "jobs":
+        await q.answer()
+        if key == "0":
+            ctx.user_data["jobs_q"] = ""          # from a RED result's button: show all jobs
+        return await send_jobs(q.message, ctx, int(key))
     if action == "practice":
         await q.answer()
         ctx.user_data["practice"] = {"scenario": key, "turn": 1}
@@ -310,6 +350,7 @@ def build_app(token: str) -> Application:
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_cmd))
     app.add_handler(CommandHandler("practice", practice))
+    app.add_handler(CommandHandler("jobs", jobs))
     app.add_handler(CommandHandler("stop", stop))
     app.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, on_photo))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
@@ -319,10 +360,12 @@ def build_app(token: str) -> Application:
 
 
 def main():
-    global service
+    global service, feed
     token = get_token()
     log.info("Training the checker...")
     service = MuleCheckService()
+    log.info("Checking the SafeJobs ads...")
+    feed = SafeJobsFeed(service)
     app = build_app(token)
     log.info("Screenshots (OCR): %s", "on" if app.bot_data["ocr"] else "off (install Tesseract)")
     log.info("MuleCheck bot is running. Press Ctrl+C to stop.")

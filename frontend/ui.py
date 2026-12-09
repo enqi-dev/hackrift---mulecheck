@@ -1,5 +1,6 @@
 """Shared UI helpers."""
 import html
+import os
 
 import streamlit as st
 
@@ -7,6 +8,8 @@ from api_client import mode
 
 COLORS = {"RED": "#d93025", "AMBER": "#f9a825", "GREEN": "#1e8e3e"}
 EMOJI = {"RED": "🔴", "AMBER": "🟠", "GREEN": "🟢"}
+TELEGRAM_URL = os.getenv("MULECHECK_BOT_URL", "https://t.me/MuleCheckBot")
+SCAMSHIELD_URL = "https://www.scamshield.gov.sg/"
 LABELS = {
     "RED": "RED: likely money mule or scam",
     "AMBER": "AMBER: could be real, check the terms first",
@@ -24,6 +27,7 @@ def page_setup(title: str):
         st.sidebar.success("Real checker on (trained on our dataset).")
     else:
         st.sidebar.success("Real checker on (API).")
+    st.sidebar.link_button("📱 Use MuleCheck on Telegram", TELEGRAM_URL, use_container_width=True)
     st.sidebar.caption("Scam help: call the Anti-Scam Helpline **1799**. Emergency: **999**.")
 
 
@@ -93,6 +97,15 @@ def render_result(res: dict, text: str = ""):
             st.write(case["text"])
             if case.get("source_url"):
                 st.markdown(f"[Read the source]({case['source_url']})")
+    if res["level"] != "GREEN":
+        st.link_button("🚔 Report to police (ScamShield)", SCAMSHIELD_URL)
     if res["level"] == "RED":
-        st.info("Already involved or sent details? See the **In too deep?** page. "
-                "Report it on ScamShield or call the Anti-Scam Helpline 1799.")
+        with st.expander("🆘 Already said yes or sent your details? Do this now"):
+            st.markdown(
+                "1. **Stop** all transfers and stop replying to the recruiter.\n"
+                "2. **Don't delete** the chats. Screenshot them as evidence.\n"
+                "3. **Call your bank** and tell them your account may be misused.\n"
+                "4. **Change** your Singpass and banking passwords.\n"
+                "5. **Report** to the police (police.gov.sg, or 999 if urgent) and call the "
+                "Anti-Scam Helpline **1799**.\n"
+                "6. Tell a trusted adult. You are not the first person this has happened to.")
