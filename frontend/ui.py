@@ -1,24 +1,34 @@
 """Shared UI helpers."""
+import html
+
 import streamlit as st
 
-from api_client import using_mock
+from api_client import mode
 
 COLORS = {"RED": "#d93025", "AMBER": "#f9a825", "GREEN": "#1e8e3e"}
+EMOJI = {"RED": "🔴", "AMBER": "🟠", "GREEN": "🟢"}
 LABELS = {
-    "RED": "RED: likely mule or scam recruitment",
-    "AMBER": "AMBER: possibly legit, check the terms",
+    "RED": "RED: likely money mule or scam",
+    "AMBER": "AMBER: could be real, check the terms first",
     "GREEN": "GREEN: looks normal",
 }
 
 
 def page_setup(title: str):
     st.set_page_config(page_title=f"MuleCheck | {title}", page_icon="🛡️", layout="wide")
-    if using_mock():
-        st.sidebar.warning("Demo mode: using a mock checker. Set MULECHECK_API_URL to use the real API.")
+    m = mode()
+    if m == "mock":
+        st.sidebar.warning("Demo mode: using a simple keyword checker. "
+                           "Install backend/requirements.txt to use the real one.")
+    elif m == "local":
+        st.sidebar.success("Real checker on (trained on our dataset).")
+    else:
+        st.sidebar.success("Real checker on (API).")
+    st.sidebar.caption("Scam help: call the Anti-Scam Helpline **1799**. Emergency: **999**.")
 
 
 def badge(level: str, score: int | None = None):
-    text = LABELS[level] + (f"  ·  score {score}" if score is not None else "")
+    text = f"{EMOJI[level]} {LABELS[level]}" + (f"  ·  risk {score}/100" if score is not None else "")
     st.markdown(
         f"<div style='background:{COLORS[level]};color:white;padding:16px 20px;"
         f"border-radius:10px;font-size:1.25rem;font-weight:700'>{text}</div>",
@@ -26,9 +36,29 @@ def badge(level: str, score: int | None = None):
     )
 
 
-def render_result(res: dict):
+def highlight(text: str, reasons: list) -> str:
+    """Return the message as HTML with the risky words marked."""
+    out = html.escape(text)
+    for r in reasons:
+        ev = (r.get("evidence") or "").strip()
+        if len(ev) < 3 or ev.startswith("model risk") or ev == "chat contact only":
+            continue
+        low = out.lower()
+        i = low.find(html.escape(ev).lower())
+        if i >= 0:
+            j = i + len(html.escape(ev))
+            out = out[:i] + f"<mark style='background:#ffd54f;color:black'>{out[i:j]}</mark>" + out[j:]
+    return out.replace("\n", "<br>")
+
+
+def render_result(res: dict, text: str = ""):
     badge(res["level"], res.get("score"))
     st.write("")
+    if text and res["reasons"]:
+        st.markdown(
+            f"<div style='border:1px solid #555;border-radius:8px;padding:12px'>{highlight(text, res['reasons'])}</div>",
+            unsafe_allow_html=True)
+        st.caption("Yellow = the words that worried us.")
     left, right = st.columns(2)
     with left:
         st.subheader("Why")
@@ -38,19 +68,26 @@ def render_result(res: dict):
         else:
             st.write("No warning signs found.")
         if res.get("seen_count"):
-            st.error(f"Seen before: this ad (or one very similar) was reported {res['seen_count']} times this week.")
+            st.error(f"Seen before: {res['seen_count']} very similar scam messages are in our database.")
         if res.get("questions"):
-            st.subheader("Questions to ask the recruiter")
+            st.subheader("Ask the recruiter first")
             for q in res["questions"]:
                 st.markdown(f"- {q}")
     with right:
         if res.get("timeline"):
-            st.subheader("What happens to you")
+            st.subheader("If you say yes, this is what happens")
             for i, t in enumerate(res["timeline"], 1):
                 st.markdown(f"**{i}. {t['step']}**  \n{t['detail']}")
         if res.get("safe_reply"):
-            st.subheader("Safe exit: reply to back out")
+            st.subheader("Safe reply (copy and send)")
             st.code(res["safe_reply"], language=None)
+
+    case = res.get("similar_real_case")
+    if case:
+        with st.expander("📰 A real case like this one"):
+            st.write(case["text"])
+            if case.get("source_url"):
+                st.markdown(f"[Read the source]({case['source_url']})")
     if res["level"] == "RED":
         st.info("Already involved or sent details? See the **In too deep?** page. "
-                "You can report this to ScamShield or call the Anti-Scam Helpline 1799.")
+                "Report it on ScamShield or call the Anti-Scam Helpline 1799.")

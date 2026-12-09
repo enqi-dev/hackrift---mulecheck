@@ -1,8 +1,10 @@
 """Thin client for the MuleCheck backend.
 
-Set MULECHECK_API_URL (e.g. http://localhost:8000) to use the real FastAPI
-backend. If it is not set, a keyword-based MOCK is used so the UI works
-before the backend exists.
+Three modes, picked automatically:
+  1. API   - MULECHECK_API_URL is set (e.g. http://localhost:8000): call the FastAPI backend
+  2. LOCAL - no URL, but ../backend exists: run the same engine inside this app
+             (one command, no second terminal needed)
+  3. MOCK  - neither works: keyword rules below, so the UI never breaks
 
 Agreed /check contract
 ----------------------
@@ -20,10 +22,29 @@ returns:
 """
 import os
 import re
+import sys
 
 import requests
 
 API_URL = os.getenv("MULECHECK_API_URL", "").rstrip("/")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+_engine = None
+_engine_error = None
+
+
+def get_engine():
+    """Load the real engine once (trains in a few seconds). None if it can't load."""
+    global _engine, _engine_error
+    if _engine is None and _engine_error is None:
+        try:
+            if ROOT not in sys.path:
+                sys.path.insert(0, ROOT)
+            from backend.engine import MuleCheckEngine
+            _engine = MuleCheckEngine()
+        except Exception as e:  # missing packages or data
+            _engine_error = str(e)
+    return _engine
 
 TIMELINE = [
     ("Money arrives", "Scam money lands in your bank account."),
@@ -94,12 +115,19 @@ def _mock_check(text: str) -> dict:
 
 
 def check_ad(text: str) -> dict:
-    if not API_URL:
-        return _mock_check(text)
-    r = requests.post(f"{API_URL}/check", json={"text": text}, timeout=30)
-    r.raise_for_status()
-    return r.json()
+    if API_URL:
+        r = requests.post(f"{API_URL}/check", json={"text": text}, timeout=30)
+        r.raise_for_status()
+        return r.json()
+    eng = get_engine()
+    return eng.check(text) if eng else _mock_check(text)
+
+
+def mode() -> str:
+    if API_URL:
+        return "api"
+    return "local" if get_engine() else "mock"
 
 
 def using_mock() -> bool:
-    return not API_URL
+    return mode() == "mock"

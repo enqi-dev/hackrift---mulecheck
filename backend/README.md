@@ -1,0 +1,42 @@
+# MuleCheck backend (real checker)
+
+This replaces the **mock** checker in `frontend/api_client.py` with the real one.
+
+## How it decides
+1. **Rules** find the 6 mule behaviours and quote the exact words (e.g. *"transfer it to my boss"*).
+2. **ML model** (TF-IDF + logistic regression, trained on `data/final/mulecheck_data.csv`) gives a risk score and catches new wording.
+3. **Look-alikes** count similar RED examples (`seen_count`) and find the closest real police/news case.
+
+| Result | When |
+|---|---|
+| 🔴 RED | A mule behaviour is found, a love interest asks you to send money, or the model is very sure |
+| 🟠 AMBER | Warning signs only (pressure, very high pay, chat contact only) |
+| 🟢 GREEN | Nothing found |
+
+## Run it (2 terminals)
+
+**Terminal 1: backend** (from the repo root)
+```
+pip install -r backend/requirements.txt
+uvicorn backend.main:app --reload --port 8000
+```
+Check it at http://localhost:8000/docs
+
+**Terminal 2: frontend**
+Windows (Command Prompt):
+```
+set MULECHECK_API_URL=http://localhost:8000
+cd frontend
+streamlit run app.py
+```
+Mac / Linux:
+```
+export MULECHECK_API_URL=http://localhost:8000
+cd frontend
+streamlit run app.py
+```
+
+If the "mock" warning disappears in the app, it's using the real checker.
+
+## Extra fields
+Besides the agreed `/check` contract, the backend also returns `behaviours`, `model_probability` and `similar_real_case`. The frontend can ignore them, or show the real case as proof.

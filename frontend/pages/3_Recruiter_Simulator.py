@@ -6,20 +6,37 @@ page_setup("Recruiter Simulator")
 st.title("🎭 Recruiter Simulator")
 st.warning("Training only. This is an AI playing a scam recruiter. Nothing here is a real offer.")
 
-# MOCK script. Replace next_recruiter_message() with a call to the Adaption model.
-SCRIPT = [
-    "Hi! I saw your profile. Want to earn $300 a day, no experience needed?",
-    "Easy job. You just lend me your bank account to receive some payments. 😊",
-    "Don't worry, it's safe. Send me your Singpass login and OTP so I can set it up.",
-    "Slots are limited, I need an answer in 10 minutes. Don't tell your parents, it's confidential.",
-]
-# (warning sign, message index where it first appears)
-SIGNS = [
-    ("Promises high pay for no experience", 0),
-    ("Asks to use your bank account", 1),
-    ("Asks for Singpass or OTP", 2),
-    ("Pressure and secrecy", 3),
-]
+# Scripted scenarios based on the patterns in our data.
+# Later: replace next_recruiter_message() with a call to an AI model.
+SCENARIOS = {
+    "💼 Telegram job recruiter": {
+        "script": [
+            "Hi! I saw your profile. Want to earn $300 a day, no experience needed?",
+            "Easy job. You just lend me your bank account to receive some payments. 😊",
+            "Don't worry, it's safe. Send me your Singpass login and OTP so I can set it up.",
+            "Slots are limited, I need an answer in 10 minutes. Don't tell your parents, it's confidential.",
+        ],
+        "signs": [("Promises high pay for no experience", 0), ("Asks to use your bank account", 1),
+                  ("Asks for Singpass or OTP", 2), ("Pressure and secrecy", 3)],
+    },
+    "💔 Online partner (love scam)": {
+        "script": [
+            "Good morning dear ❤️ I can't stop thinking about you. I'm an engineer working overseas.",
+            "My company pays me from abroad but my bank here is blocked. Can I send the money to your account?",
+            "Then just transfer it to my agent, and keep some for yourself. I trust only you.",
+            "Please don't tell your family yet, they won't understand us. I need it done today.",
+        ],
+        "signs": [("Never met in person, quick 'love'", 0), ("Wants to use your bank account", 1),
+                  ("Asks you to pass the money on", 2), ("Pressure and secrecy", 3)],
+    },
+}
+choice = st.radio("Pick a scenario", list(SCENARIOS), horizontal=True)
+if st.session_state.get("sim_choice") != choice:
+    for k in ("sim_msgs", "sim_done"):
+        st.session_state.pop(k, None)
+    st.session_state.sim_choice = choice
+SCRIPT = SCENARIOS[choice]["script"]
+SIGNS = SCENARIOS[choice]["signs"]
 
 
 def next_recruiter_message(turn: int) -> str:

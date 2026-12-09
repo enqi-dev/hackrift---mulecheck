@@ -17,4 +17,10 @@ st.markdown(
     "5. **Report** to the police (police.gov.sg or 999 if urgent) and call the Anti-Scam Helpline **1799**.\n"
     "6. Tell a trusted adult. You are not the first person this has happened to."
 )
+st.subheader("Met someone online who asks for money?")
+st.markdown(
+    "- Do **not** send, receive or move money for someone you have not met in person.\n"
+    "- A real partner will not ask you to keep secrets from your family.\n"
+    "- Still unsure? Paste their message into **Check a job ad or chat**."
+)
 st.caption("Draft content. Verify contacts and steps with official sources before publishing.")
