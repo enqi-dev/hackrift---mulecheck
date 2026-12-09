@@ -30,55 +30,25 @@ from backend.ocr import image_to_text, ocr_available  # noqa: E402
 from backend.safejobs import SafeJobsFeed  # noqa: E402
 from bot.group_filter import GroupFilter  # noqa: E402
 from backend.service import MuleCheckService  # noqa: E402
+from bot.messages import (EMOJI, HELP_DISCLAIMER, HELP_HEAD, HELP_NOW,  # noqa: E402
+                          PRACTICE, PRACTICE_INTRO, TITLE, WELCOME,
+                          practice_end)
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("mulecheck-bot")
 
-EMOJI = {"RED": "🔴", "AMBER": "🟠", "GREEN": "🟢"}
-TITLE = {"RED": "Likely money mule / scam",
-         "AMBER": "Could be real, check the terms first",
-         "GREEN": "Looks normal"}
 SCAMSHIELD_URL = "https://www.scamshield.gov.sg/"
 WEB_URL = os.getenv("MULECHECK_WEB_URL", "")   # public https link to the dashboard (optional)
 
-HELP_TEXT = (
-    "🆘 <b>Already said yes? You can still act.</b>\n\n"
-    "1. <b>Stop</b> all transfers and stop replying to the recruiter.\n"
-    "2. <b>Don't delete</b> the chats. Screenshot them as evidence.\n"
-    "3. <b>Call your bank</b> and tell them your account may be misused.\n"
-    "4. <b>Change</b> your Singpass and banking passwords.\n"
-    "5. <b>Report</b> to the police (police.gov.sg, or 999 if urgent) and call the "
-    "Anti-Scam Helpline <b>1799</b>.\n"
-    "6. Tell a trusted adult. You are not the first person this has happened to.\n\n"
-    "<i>MuleCheck gives guidance, not legal advice.</i>"
-)
 
-# Training scenarios for /practice
-PRACTICE = {
-    "job": {
-        "name": "💼 Telegram job recruiter",
-        "script": [
-            "Hi! I saw your profile. Want to earn $300 a day, no experience needed?",
-            "Easy job. You just lend me your bank account to receive some payments. 😊",
-            "Don't worry, it's safe. Send me your Singpass login and OTP so I can set it up.",
-            "Slots are limited, I need an answer in 10 minutes. Don't tell your parents, it's confidential.",
-        ],
-        "signs": ["Promises high pay for no experience", "Asks to use your bank account",
-                  "Asks for Singpass or OTP", "Pressure and secrecy"],
-    },
-    "love": {
-        "name": "💔 Online partner (love scam)",
-        "script": [
-            "Good morning dear ❤️ I can't stop thinking about you. I'm an engineer working overseas.",
-            "My company pays me from abroad but my bank here is blocked. Can I send the money to your account?",
-            "Then just transfer it to my agent, and keep some for yourself. I trust only you.",
-            "Please don't tell your family yet, they won't understand us. I need it done today.",
-        ],
-        "signs": ["Never met in person, quick 'love'", "Wants to use your bank account",
-                  "Asks you to pass the money on", "Pressure and secrecy"],
-    },
-}
+def help_html() -> str:
+    steps = "\n".join(f"{i}. <b>{esc(t)}</b> {esc(d)}" for i, (t, d) in enumerate(HELP_NOW, 1))
+    return (f"🆘 <b>{HELP_HEAD}</b>\n\n{steps}\n\n"
+            f"<i>{HELP_DISCLAIMER}</i>")
+
+
+# Training scenarios for /practice: PRACTICE + intro/end text live in bot/messages.py
 
 service: MuleCheckService = None   # loaded in main()
 feed: SafeJobsFeed = None          # loaded in main()
@@ -178,19 +148,13 @@ async def run_check(update: Update, ctx: ContextTypes.DEFAULT_TYPE, text: str, f
 
 # ---------------------------------------------------------------------- handlers
 async def start(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    text = ("🛡️ <b>MuleCheck</b>\n\n"
-            "Got a job offer or a message asking you to use your bank account, Singpass or SIM?\n\n"
-            "👉 <b>Forward it to me</b>, paste it, or send a <b>screenshot</b>. I'll tell you if it's a "
-            "money mule trap and what would happen to you.\n\n"
-            "/jobs  real part-time jobs, already checked (try /jobs event)\n"
-            "/practice  chat with a fake recruiter and spot the tricks\n"
-            "/help  already said yes? what to do now")
+    text = f"🛡️ <b>MuleCheck</b>\n\n{esc(WELCOME)}"
     rows = [[Btn("📊 Live reports", url=WEB_URL)]] if WEB_URL.startswith("https://") else None
     await update.message.reply_html(text, reply_markup=InlineKeyboardMarkup(rows) if rows else None)
 
 
 async def help_cmd(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    await update.effective_message.reply_html(HELP_TEXT)
+    await update.effective_message.reply_html(help_html())
 
 
 async def send_jobs(msg, ctx: ContextTypes.DEFAULT_TYPE, offset: int = 0):
@@ -223,10 +187,9 @@ async def jobs(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
 async def practice(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     rows = [[Btn(s["name"], callback_data=f"practice:{k}")] for k, s in PRACTICE.items()]
-    await update.message.reply_html(
-        "🎭 <b>Practice mode</b>\nI'll pretend to be a scammer. Reply like you normally would, "
-        "and watch for the warning signs. Type /stop to quit.\n\n<i>Training only. Nothing here is "
-        "a real offer.</i>", reply_markup=InlineKeyboardMarkup(rows))
+    intro = PRACTICE_INTRO.replace("Practice mode\n", "", 1)
+    await update.message.reply_html(f"🎭 <b>Practice mode</b>\n{esc(intro)}",
+                                    reply_markup=InlineKeyboardMarkup(rows))
 
 
 async def stop(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
@@ -242,12 +205,7 @@ async def practice_turn(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         p["turn"] += 1
         return
     ctx.user_data.pop("practice", None)
-    signs = "\n".join(f"🚩 <b>Message {i}</b>: {esc(x)}" for i, x in enumerate(s["signs"], 1))
-    await update.message.reply_html(
-        "🎬 <b>End of practice. Here are the tricks they used:</b>\n\n" + signs +
-        "\n\nIn real life: <b>don't reply, block them, and report</b>. "
-        "Forward me any real message to check it, or /practice to try again.")
-
+    await update.message.reply_html("🎭 " + esc(practice_end(p["scenario"])))
 
 async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     msg = update.message
@@ -290,7 +248,7 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 
     if action == "help":
         await q.answer()
-        return await q.message.reply_html(HELP_TEXT)
+        return await q.message.reply_html(help_html())
     if action == "jobs":
         await q.answer()
         if key == "0":

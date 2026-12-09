@@ -1,111 +1,161 @@
-"""Shared UI helpers."""
+"""Shared look and feel for the MuleCheck companion site.
+
+Dark, mobile-first, one accent colour (Telegram blue #2AABEE), big rounded
+cards, and a Telegram-style chat used on the Try it page. All user-facing
+reply wording comes from bot/messages.py so the site and the bot agree.
+"""
 import html
 import os
+import re
+import sys
 
 import streamlit as st
 
-from api_client import mode
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
-COLORS = {"RED": "#d93025", "AMBER": "#f9a825", "GREEN": "#1e8e3e"}
-EMOJI = {"RED": "🔴", "AMBER": "🟠", "GREEN": "🟢"}
-TELEGRAM_URL = os.getenv("MULECHECK_BOT_URL", "https://t.me/MuleCheckBot")
-SCAMSHIELD_URL = "https://www.scamshield.gov.sg/"
-LABELS = {
-    "RED": "RED: likely money mule or scam",
-    "AMBER": "AMBER: could be real, check the terms first",
-    "GREEN": "GREEN: looks normal",
-}
+from bot import messages as msg  # noqa: E402  (single source of bot wording)
+
+ACCENT = "#2AABEE"
+COLORS = {"RED": "#e74c3c", "AMBER": "#f5a623", "GREEN": "#22c55e"}
+DOT = {"RED": "🔴", "AMBER": "🟠", "GREEN": "🟢"}
+
+CSS = f"""
+<style>
+/* mobile-first: one narrow column of content even on desktop */
+section.main .block-container {{ max-width: 780px; padding-top: 1.2rem; padding-bottom: 4rem; }}
+@media (max-width: 768px) {{ section.main .block-container {{ padding-left: 0.8rem; padding-right: 0.8rem; }} }}
+
+/* big rounded cards */
+[data-testid="stVerticalBlock"] {{ gap: 0.6rem; }}
+div[data-testid="stForm"], .mc-card {{
+    background: #17212b; border: 1px solid #22303f; border-radius: 18px;
+    padding: 1.1rem 1.2rem; margin-bottom: 0.6rem; }}
+[data-testid="stExpander"] {{ border-radius: 14px !important; border: 1px solid #22303f; }}
+[data-testid="stMetric"] {{ background: #17212b; border: 1px solid #22303f;
+    border-radius: 18px; padding: 0.9rem 1.1rem; }}
+
+/* big stat numbers */
+.mc-big {{ font-size: 2.2rem; font-weight: 800; line-height: 1.1; color: {ACCENT}; }}
+.mc-big small {{ font-size: 0.95rem; font-weight: 500; color: #9fb4c4; display: block; margin-top: 0.3rem; }}
+
+/* telegram-style chat */
+.mc-chat {{ display: flex; flex-direction: column; gap: 10px; margin: 0.6rem 0 1rem; }}
+.mc-bub {{ max-width: 82%; border-radius: 16px; padding: 10px 14px; font-size: 0.95rem;
+    line-height: 1.45; word-wrap: break-word; }}
+.mc-user {{ background: {ACCENT}; color: #ffffff; align-self: flex-end;
+    border-bottom-right-radius: 4px; white-space: pre-wrap; }}
+.mc-bot  {{ background: #1c2a3a; color: #eaf2f8; align-self: flex-start;
+    border-bottom-left-radius: 4px; }}
+.mc-bub a {{ color: {ACCENT}; }}
+.mc-bot b {{ color: #ffffff; }}
+.mc-bot .why {{ color: #f0b7b0; }}
+.mc-time {{ font-size: 0.7rem; color: #8aa0b4; align-self: center; }}
+
+/* pills / chips */
+.mc-chip {{ display: inline-block; background: #1c2a3a; border: 1px solid #2c3e50;
+    border-radius: 999px; padding: 2px 10px; font-size: 0.78rem; color: #b9cbd9; margin-right: 6px; }}
+.mc-dot {{ font-size: 1.05rem; }}
+
+/* flow diagram */
+.mc-flow {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin: 1rem 0; }}
+.mc-step {{ flex: 1 1 180px; background: #17212b; border: 1px solid {ACCENT}66;
+    border-radius: 16px; padding: 12px 14px; text-align: center; font-size: 0.9rem; }}
+.mc-step .big {{ font-size: 1.6rem; }}
+.mc-arrow {{ align-self: center; color: {ACCENT}; font-size: 1.4rem; font-weight: 700; }}
+</style>
+"""
+
+
+def esc(s) -> str:
+    return html.escape(str(s or ""), quote=False)
+
+
+def md(text: str) -> str:
+    """Markdown-safe text: $ is escaped so prices never become maths."""
+    return str(text or "").replace("$", "\\$")
 
 
 def page_setup(title: str):
-    st.set_page_config(page_title=f"MuleCheck | {title}", page_icon="🛡️", layout="wide")
-    m = mode()
-    if m == "mock":
-        st.sidebar.warning("Demo mode: using a simple keyword checker. "
-                           "Install backend/requirements.txt to use the real one.")
-    elif m == "local":
-        st.sidebar.success("Real checker on (trained on our dataset).")
-    else:
-        st.sidebar.success("Real checker on (API).")
-    st.sidebar.link_button("📱 Use MuleCheck on Telegram", TELEGRAM_URL, use_container_width=True)
-    st.sidebar.caption("Scam help: call the Anti-Scam Helpline **1799**. Emergency: **999**.")
+    st.set_page_config(page_title=f"MuleCheck · {title}", page_icon="🛡️", layout="wide")
+    st.markdown(CSS, unsafe_allow_html=True)
+    with st.sidebar:
+        st.markdown(f"## 🛡️ MuleCheck")
+        st.link_button(f"Try it on Telegram: {msg.BOT_HANDLE}", msg.BOT_URL,
+                       type="primary", width="stretch")
+        st.caption(f"Scam help: Anti-Scam Helpline **{msg.HELPLINE}** · Emergency **{msg.EMERGENCY}**")
 
 
-def badge(level: str, score: int | None = None):
-    text = f"{EMOJI[level]} {LABELS[level]}" + (f"  ·  risk {score}/100" if score is not None else "")
-    st.markdown(
-        f"<div style='background:{COLORS[level]};color:white;padding:16px 20px;"
-        f"border-radius:10px;font-size:1.25rem;font-weight:700'>{text}</div>",
-        unsafe_allow_html=True,
-    )
+def card():
+    return st.container(border=True)
 
 
-def highlight(text: str, reasons: list) -> str:
-    """Return the message as HTML with the risky words marked."""
-    out = html.escape(text)
-    for r in reasons:
+def user_bubble(text: str) -> str:
+    return f"<div class='mc-bub mc-user'>{esc(text)}</div>"
+
+
+def _mark(text_html: str, reasons: list) -> str:
+    """Wrap each piece of matched evidence in a red highlight, like the old Check page."""
+    out = text_html
+    for r in reasons or []:
         ev = (r.get("evidence") or "").strip()
         if len(ev) < 3 or ev.startswith("model risk") or ev == "chat contact only":
             continue
-        low = out.lower()
-        i = low.find(html.escape(ev).lower())
+        needle = html.escape(ev)
+        i = out.lower().find(needle.lower())
         if i >= 0:
-            j = i + len(html.escape(ev))
-            out = out[:i] + f"<mark style='background:#ffd54f;color:black'>{out[i:j]}</mark>" + out[j:]
-    return out.replace("\n", "<br>")
+            j = i + len(needle)
+            out = (out[:i] +
+                   f"<mark style='background:#e74c3c;color:#fff;border-radius:4px;padding:0 3px'>"
+                   f"{out[i:j]}</mark>" + out[j:])
+    return out
 
 
-def render_result(res: dict, text: str = ""):
-    badge(res["level"], res.get("score"))
-    st.write("")
-    if text and res["reasons"]:
-        st.markdown(
-            f"<div style='border:1px solid #555;border-radius:8px;padding:12px'>{highlight(text, res['reasons'])}</div>",
-            unsafe_allow_html=True)
-        st.caption("Yellow = the words that worried us.")
-    left, right = st.columns(2)
-    with left:
-        st.subheader("Why")
-        if res["reasons"]:
-            for r in res["reasons"]:
-                st.markdown(f"- **{r['label']}**  \n  matched: `{r['evidence']}`")
-        else:
-            st.write("No warning signs found.")
-        if res.get("reports_total"):
-            week = f", {res['reports_7d']} this week" if res.get("reports_7d") else ""
-            st.error(f"👥 Reported by users {res['reports_total']} time(s){week} (or a reworded copy).")
-        for h, n in (res.get("handle_reports") or {}).items():
-            st.error(f"🚩 {h} was reported {n} time(s) by other users.")
-        if res.get("seen_count"):
-            st.warning(f"Similar to {res['seen_count']} known scam messages in our database.")
-        if res.get("questions"):
-            st.subheader("Ask the recruiter first")
-            for q in res["questions"]:
-                st.markdown(f"- {q}")
-    with right:
-        if res.get("timeline"):
-            st.subheader("If you say yes, this is what happens")
-            for i, t in enumerate(res["timeline"], 1):
-                st.markdown(f"**{i}. {t['step']}**  \n{t['detail']}")
-        if res.get("safe_reply"):
-            st.subheader("Safe reply (copy and send)")
-            st.code(res["safe_reply"], language=None)
+def user_bubble_checked(text: str, reasons: list) -> str:
+    """The user's message, with the risky words highlighted under them."""
+    body = _mark(html.escape(text).replace("\n", "<br>"), reasons)
+    return (f"<div class='mc-bub mc-user' style='background:#8e2b22'>{body}</div>")
 
-    case = res.get("similar_real_case")
-    if case:
-        with st.expander("📰 A real case like this one"):
-            st.write(case["text"])
-            if case.get("source_url"):
-                st.markdown(f"[Read the source]({case['source_url']})")
-    if res["level"] != "GREEN":
-        st.link_button("🚔 Report to police (ScamShield)", SCAMSHIELD_URL)
-    if res["level"] == "RED":
-        with st.expander("🆘 Already said yes or sent your details? Do this now"):
-            st.markdown(
-                "1. **Stop** all transfers and stop replying to the recruiter.\n"
-                "2. **Don't delete** the chats. Screenshot them as evidence.\n"
-                "3. **Call your bank** and tell them your account may be misused.\n"
-                "4. **Change** your Singpass and banking passwords.\n"
-                "5. **Report** to the police (police.gov.sg, or 999 if urgent) and call the "
-                "Anti-Scam Helpline **1799**.\n"
-                "6. Tell a trusted adult. You are not the first person this has happened to.")
+
+
+def bot_bubble(inner_html: str) -> str:
+    return f"<div class='mc-bub mc-bot'>{inner_html}</div>"
+
+
+def result_html(r: dict) -> str:
+    """A check result, formatted like the bot's reply (same words, bot/messages.py)."""
+    lvl = r["level"]
+    out = [f"{msg.EMOJI[lvl]} <b>{lvl}: {esc(msg.TITLE[lvl])}</b> · risk {r.get('score', 0)}/100"]
+    if r.get("reports_total"):
+        out.append(f"👥 Seen before: reported {r['reports_total']} time(s) by other users")
+    if r["reasons"]:
+        out.append("<b>Warning signs</b>")
+        for x in r["reasons"][:6]:
+            out.append(f"• {esc(x['label'])} — <i>“{esc(x['evidence'])[:80]}”</i>")
+    if r.get("timeline"):
+        out.append("<b>What happens to you if you say yes</b>")
+        out += [f"{i}. <b>{esc(t['step'])}</b>: {esc(t['detail'])}" for i, t in enumerate(r["timeline"], 1)]
+    if r.get("questions"):
+        out.append("<b>Ask them before you agree</b>")
+        out += [f"• {esc(q)}" for q in r["questions"]]
+    case = r.get("similar_real_case")
+    if case and case.get("source_url"):
+        out.append(f"📰 <a href='{esc(case['source_url'])}'>A real Singapore case like this</a>")
+    if lvl == "GREEN":
+        out.append("No money mule signs found. Still never share your bank account, Singpass or OTP.")
+    return "<br>".join(out)
+
+
+def help_html() -> str:
+    steps = "<br>".join(f"<b>{i}. {esc(t)}</b> {esc(d)}" for i, (t, d) in enumerate(msg.HELP_NOW, 1))
+    return (f"🆘 <b>{esc(msg.HELP_HEAD)}</b><br><br>{steps}<br><br>"
+            f"<i>{esc(msg.HELP_DISCLAIMER)}</i>")
+
+
+PAY_RE = re.compile(r"\$\s?[\d][\d,\.]*(?:\s?(?:/|per\s|a\s)\s?\w+)?")
+
+
+def pay_tag(text: str) -> str:
+    m = PAY_RE.search(text)
+    return f"💵 {m.group(0).strip()}" if m else ""

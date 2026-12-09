@@ -1,0 +1,14 @@
+# MuleCheck site theme: dark, Telegram blue accent, mobile-first.
+[theme]
+base = "dark"
+primaryColor = "#2AABEE"
+backgroundColor = "#0e1621"
+secondaryBackgroundColor = "#17212b"
+textColor = "#eaf2f8"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true
+runOnSave = false
