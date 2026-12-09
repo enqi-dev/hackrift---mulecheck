@@ -7,7 +7,6 @@ or the Telegram username of whoever originally sent a forwarded message.
 import json
 import os
 
-import pandas as pd
 import streamlit as st
 
 from api_client import get_stats
@@ -44,26 +43,17 @@ def live():
                    "(models/metrics.json).")
 
     # ---- who to flag ------------------------------------------------------
-    st.markdown("## 🚩 Senders to flag")
+    st.markdown("## 🚩 Reported recruiter / sender usernames")
     st.caption("Usernames taken from the reported messages, or from whoever originally "
                "sent the forwarded message on Telegram. Report these handles to ScamShield "
                "or the platform.")
     if stats["top_handles"]:
-        top = pd.DataFrame(stats["top_handles"]).rename(
-            columns={"handle": "Sender", "n": "Reports"})
-        st.dataframe(top.set_index("Sender"), width=420, hide_index=True)
-        st.bar_chart(top.set_index("Sender")["Reports"], horizontal=True)
+        for r in stats["top_handles"]:
+            st.markdown(f"- 👤 **{r['handle']}** — reported {r['n']} time(s)")
     else:
         st.info("No sender reported yet. On Telegram, forward a scam message to "
                 "@MuleCheckBot and tap **Report it** — the sender's username appears "
                 "here within 5 seconds.")
-
-    # ---- what the scams ask for ------------------------------------------
-    if stats["behaviours"]:
-        st.markdown("## 🎯 What the reported scams ask for")
-        beh = pd.Series(stats["behaviours"]).sort_values(ascending=True)
-        st.bar_chart(beh, horizontal=True)
-        st.caption("The mule behaviour behind every report (labels in SCHEMA.md).")
 
     # ---- recent reports ---------------------------------------------------
     st.markdown("## 📥 Recent reports")
@@ -74,15 +64,18 @@ def live():
                 "and tap Report it.")
     for r in reversed(recent):
         handles = (r.get("handles") or "").split()
-        chips = "".join(f"<span class='mc-chip'>👤 {md(h)}</span>" for h in handles)
+        chips = "".join(f"<span class='mc-chip'>📣 {r['channel']}</span>"
+                        f"<span class='mc-chip'>{str(r['created_at'])[:16].replace('T', ' ')}</span>")
         with card():
             st.markdown(
                 f"<span class='mc-dot'>{DOT.get(r['level'], '⬜')}</span>"
-                f"<b>{r['level'] or '—'}</b>"
-                f"<span class='mc-chip'>📣 {r['channel']}</span>"
-                f"<span class='mc-chip'>{str(r['created_at'])[:16].replace('T', ' ')}</span>"
-                + chips,
+                f"<b>{r['level'] or '—'}</b> {chips}",
                 unsafe_allow_html=True)
+            if handles:
+                st.markdown("**👤 Username of the reported sender: ** " +
+                            " · ".join(md(h) for h in handles))
+            else:
+                st.caption("No username in this message (it was pasted, not forwarded).")
             st.markdown(md(r["text"][:250] + ("…" if len(r["text"]) > 250 else "")))
             if r.get("behaviours"):
                 st.caption("Asks for: " + "; ".join(
