@@ -11,11 +11,12 @@ st.markdown(
     "and checks messages from recruiters or people you met online."
 )
 
-c1, c2, c3, c4 = st.columns(4)
+c1, c2, c3, c4, c5 = st.columns(5)
 c1.page_link("pages/1_Check_an_Ad.py", label="Check a message", icon="🔍")
 c2.page_link("pages/2_SafeJobs.py", label="SafeJobs feed", icon="✅")
 c3.page_link("pages/3_Recruiter_Simulator.py", label="Recruiter Simulator", icon="🎭")
 c4.page_link("pages/4_Results.py", label="Results", icon="📈")
+c5.page_link("pages/6_Live_Reports.py", label="Live Reports", icon="📡")
 
 st.divider()
 st.markdown(

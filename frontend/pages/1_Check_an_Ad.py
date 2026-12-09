@@ -1,6 +1,6 @@
 import streamlit as st
 
-from api_client import check_ad
+from api_client import check_ad, read_screenshot, report_ad
 from ui import page_setup, render_result
 
 page_setup("Check a message")
@@ -29,12 +29,33 @@ for col, (name, text) in zip(cols, EXAMPLES.items()):
     if col.button(name, use_container_width=True):
         st.session_state.ad_text = text
 
+shot = st.file_uploader("...or upload a screenshot of the chat or ad", type=["png", "jpg", "jpeg", "webp"])
+if shot is not None and st.session_state.get("shot_id") != shot.file_id:
+    st.session_state.shot_id = shot.file_id
+    try:
+        with st.spinner("Reading the screenshot..."):
+            st.session_state.ad_text = read_screenshot(shot.getvalue())
+        st.session_state.checked = st.session_state.ad_text
+    except Exception as e:
+        st.error(str(e))
+if shot is not None:
+    with st.expander("🖼️ Your screenshot"):
+        st.image(shot, width=320)
+
 text = st.text_area("Message", key="ad_text", height=160)
 
 if st.button("Check", type="primary", disabled=not text.strip()):
+    st.session_state.checked = text
+
+checked = st.session_state.get("checked", "")
+if checked and checked == text:
     try:
         with st.spinner("Checking..."):
             result = check_ad(text)
         render_result(result, text)
+        if st.button("📣 Report this message", help="Adds it to the shared database, so the next person "
+                                                     "who gets it (on web or Telegram) is warned."):
+            r = report_ad(text)
+            st.success(f"Reported. This message has now been reported {r['reports_total']} time(s).")
     except Exception as e:  # network or backend error
         st.error(f"Could not reach the checker: {e}")

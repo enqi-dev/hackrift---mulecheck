@@ -67,8 +67,13 @@ def render_result(res: dict, text: str = ""):
                 st.markdown(f"- **{r['label']}**  \n  matched: `{r['evidence']}`")
         else:
             st.write("No warning signs found.")
+        if res.get("reports_total"):
+            week = f", {res['reports_7d']} this week" if res.get("reports_7d") else ""
+            st.error(f"👥 Reported by users {res['reports_total']} time(s){week} (or a reworded copy).")
+        for h, n in (res.get("handle_reports") or {}).items():
+            st.error(f"🚩 {h} was reported {n} time(s) by other users.")
         if res.get("seen_count"):
-            st.error(f"Seen before: {res['seen_count']} very similar scam messages are in our database.")
+            st.warning(f"Similar to {res['seen_count']} known scam messages in our database.")
         if res.get("questions"):
             st.subheader("Ask the recruiter first")
             for q in res["questions"]:

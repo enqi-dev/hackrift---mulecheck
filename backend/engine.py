@@ -62,7 +62,7 @@ BEHAVIOURS = {
     "hand over bank account or card": (
         "Hand over your bank account, card or login",
         r"(bank|atm|debit|credit) ?(account|card)s?\b.{0,40}(rent|lend|borrow|use|give|send|pass|hand)"
-        r"|(rent|lend|borrow|use|give|send|pass|hand|sell|share|sharing)\w*\b.{0,30}(bank|atm|debit|credit) ?(account|card)"
+        r"|(rent|lend|borrow|use|give|send|pass|hand|sell|share|sharing|register)\w*\b.{0,30}(bank|atm|debit|credit) ?(account|card)"
         r"|internet banking (login|details|password|credentials)"
         r"|(card|login|password) ?(and|\+|&) ?pin|(give|send|share|tell|provide|hand)\w*\b.{0,25}\bpin\b"
         # an offer of money for an account, e.g. "$1,500 in exchange for a bank account"

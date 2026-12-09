@@ -40,3 +40,11 @@ If the "mock" warning disappears in the app, it's using the real checker.
 
 ## Extra fields
 Besides the agreed `/check` contract, the backend also returns `behaviours`, `model_probability` and `similar_real_case`. The frontend can ignore them, or show the real case as proof.
+
+## Reports and screenshots
+- `POST /report` `{"text": ..., "handle": optional}` adds a user report to `data/reports.db`.
+- `/check` also returns `reports_total`, `reports_7d`, `handles` and `handle_reports` from that database
+  (matched by character n-grams, so reworded copies still count).
+- `GET /stats` gives the numbers for the **Live Reports** page.
+- `backend/ocr.py` reads screenshots (needs Tesseract: `brew install tesseract`).
+- The Telegram bot (`bot/telegram_bot.py`) uses the same `backend/service.py`, so it shares all of this.

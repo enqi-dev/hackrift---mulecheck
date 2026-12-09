@@ -17,3 +17,5 @@ data/raw/01_telegram_real_job_ads_report.xlsx
 
 # Search results to review locally
 data/exa_*.csv
+# Shared reports database (contains user-submitted messages)
+data/reports.db
