@@ -3,12 +3,14 @@
 Three layers, so every answer has a reason a youth can understand:
   1. Rules      - spot the 6 mule behaviours and quote the words that matched
   2. ML model   - TF-IDF + logistic regression trained on data/final/mulecheck_data.csv
+                  plus the v2 rows in data/ml/mulecheck_ml_ready_v2.csv (see load_training_data)
                   (gives the score, and catches new wording the rules miss)
   3. Look-alike - finds the most similar RED example and real police/news case
                   (gives "seen_count" and a real case as proof)
 
 Output follows the /check contract in frontend/api_client.py.
 """
+import csv
 import json
 import os
 import re
@@ -21,6 +23,28 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data", "final", "mulecheck_data.csv")
+DATA_V2 = os.path.join(ROOT, "data", "ml", "mulecheck_ml_ready_v2.csv")
+COLUMNS = ["id", "text", "label", "source", "source_url", "scam_type"]
+
+
+def read_training_rows(data_path: str = DATA, v2_path: str = DATA_V2):
+    """The main data file, plus the synthetic rows added in v2 (ids starting MC2_).
+
+    v2 rewrites Invent mule ads into the real Telegram layout and adds RED/GREEN
+    variants of real ads, so the model cannot win by spotting the layout alone
+    (see scripts/make_v2_data.py). The main file keeps the real-case source URLs.
+    If the v2 file is missing the engine still works on the main file alone.
+    """
+    with open(data_path, encoding="utf-8", newline="") as f:
+        rows = [{c: r.get(c, "") for c in COLUMNS} for r in csv.DictReader(f)]
+    if v2_path and os.path.exists(v2_path):
+        with open(v2_path, encoding="utf-8", newline="") as f:
+            for r in csv.DictReader(f):
+                if r["id"].startswith("MC2_"):
+                    rows.append({"id": r["id"], "text": r["text_clean"],
+                                 "label": "RED" if r["y_mule"] == "1" else "GREEN",
+                                 "source": r["source"], "source_url": "", "scam_type": r["scam_type"]})
+    return rows
 
 # The 6 behaviours from SCHEMA.md -> (label shown to the user, regex)
 BEHAVIOURS = {
@@ -86,7 +110,7 @@ class MuleCheckEngine:
     def __init__(self, data_path: str = DATA, df: pd.DataFrame = None):
         """df lets the Results page train on the train split only (fair test)."""
         if df is None:
-            df = pd.read_csv(data_path, keep_default_na=False)
+            df = pd.DataFrame(read_training_rows(data_path))
         df = df[df["label"].isin(["RED", "GREEN"])].reset_index(drop=True)
         self.df = df
         self.vec = TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True)
