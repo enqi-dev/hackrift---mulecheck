@@ -1,0 +1,13 @@
+# Secrets: never commit
+config.py
+.env
+*.session
+*.session-journal
+
+# Raw scraped data may contain personal info
+raw_ads.csv
+
+# Python
+__pycache__/
+.venv/
+*.pyc
