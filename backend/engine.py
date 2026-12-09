@@ -56,7 +56,7 @@ def read_training_rows(data_path: str = DATA, extra_path: str = None):
 BEHAVIOURS = {
     "receive and pass on money": (
         "Receive and pass on money through your account",
-        r"(receive|transfer|forward|send|pass)\w*\b.{0,40}\b(money|funds|payments?|cash|it)\b.{0,40}\b(to|on|back)\b"
+        r"(receive|transfer|forward|send|pass)\w*\b.{0,40}\b(money|funds|payment|cash|it)\b.{0,40}\b(to|on|back)\b"
         r"|per transfer|keep \d+ ?%|\d+ ?% (commission|cut)|commission per",
     ),
     "hand over bank account or card": (
