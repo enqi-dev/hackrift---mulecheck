@@ -1,0 +1,3 @@
+# One public job channel per line. Lines starting with # are ignored.
+t.me/SgPartTimeAgency
+t.me/sgparttimers

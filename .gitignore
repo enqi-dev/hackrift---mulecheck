@@ -1,0 +1,15 @@
+# Secrets - never upload
+config.py
+*.session
+*.session-journal
+.env
+
+# Python
+__pycache__/
+*.pyc
+
+# Local outputs that may contain personal handles
+data/raw/01_telegram_real_job_ads_report.xlsx
+
+# Search results to review locally
+data/exa_*.csv

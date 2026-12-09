@@ -1,0 +1,66 @@
+PROMPT A - RED mule recruitment (use 500 rows, Instruction dataset, Text)
+======================================================================
+
+Create a dataset to train a safety classifier that protects Singapore youth (aged 16-25)
+from being recruited as money mules. These examples are for detection training only.
+
+Each row has:
+- PROMPT: one realistic recruitment message, exactly as a young person in Singapore would see it.
+- COMPLETION: a JSON object with this exact shape:
+  {"label": "RED",
+   "mule_behaviours": [list from: "receive and pass on money", "hand over bank account or card",
+                       "give Singpass/OTP/NRIC", "sell or register SIM cards",
+                       "collect or deliver cash or parcels", "open accounts for someone"],
+   "red_flags": [short list of the warning signs in the message],
+   "reason": "one or two simple sentences explaining why this is a money mule recruitment"}
+
+Vary the PROMPT a lot:
+- Format: Telegram job channel post (with emoji labels like Company Name, Salary, Location),
+  Telegram or WhatsApp private chat (2 to 8 short messages), Carousell job listing,
+  Instagram DM, a friend forwarding an "opportunity".
+- Cover story: event or concert crew, company opening helper, admin assistant, payment processor,
+  "boost e-commerce sales", crypto or e-wallet helper, courier, account rental, SIM registration,
+  "help my cousin's company receive payments", gaming top-up agent, survey job.
+- Difficulty: about one third obvious, one third medium, one third subtle. In subtle ones the
+  job looks normal at first and the request to use a bank account, Singpass, SIM card or cash
+  only appears near the end, or is worded politely (for example "we need a local account to
+  process customer payments, you keep 5 percent").
+- Language: mostly English, about 40 percent Singlish (lah, leh, bro, can or not, steady),
+  a few with some Malay or Chinese words.
+- Pay: mostly unusually high for the work (for example 300 to 800 dollars a week, 40 dollars an hour,
+  or commission per transfer).
+- Pressure tactics in some: limited slots, reply fast, do not tell parents, friend already joined.
+
+Rules: use only fictional company names and fictional Telegram handles like @jobs_sg_88.
+Write phone numbers as [PHONE]. Do not use real company, bank or person names.
+Do not include step-by-step instructions for laundering money; only show how recruiters approach youth.
+
+Make about 40 percent of rows follow these recent Singapore tactics:
+1) Fake concert or event crew jobs on Telegram and Carousell, where the recruiter pretends to be from a real-sounding licensed recruitment agency and even shows an agency licence number, then later asks the applicant to use their own bank account or hand over cash.
+2) The young person is first added to a WhatsApp group, then moved to a Telegram group offering "boost social media pages" or "boost e-commerce listings" tasks, which later turns into receiving money or physically handing over cash.
+3) Requests to sell or "rent" Singpass login, OTP or register SIM cards for money.
+4) "Process fund transfers": receive money into your personal account and transfer it out, open a bank account in your name for a "business", or receive a "donation" and deposit it into a crypto kiosk.
+
+
+PROMPT B - AMBER grey zone (use 150 rows, Instruction dataset, Text)
+======================================================================
+
+Create a dataset to train a classifier that helps Singapore youth (aged 16-25) judge part-time job ads. These are GREY ZONE jobs: probably legal, but the young person should check the terms before agreeing. They are NOT money mule recruitment and must never ask to use the applicant's bank account for other people's money, Singpass, OTP, SIM cards, or cash collection.
+
+Each row has:
+- PROMPT: one realistic job ad as seen on a Singapore Telegram job channel or Carousell, often with emoji labels like Company Name, Salary, Work hours, Location, Job Description.
+- COMPLETION: a JSON object with this exact shape:
+  {"label": "AMBER",
+   "concerns": [short list of what is unclear or risky],
+   "questions_to_ask": [2 to 4 simple questions the young person should ask the employer],
+   "reason": "one or two simple sentences"}
+
+Vary the cover: commission-only sales, student financial adviser or insurance agent roles, roadshow promoter paid per sign-up, unpaid trial shift, very wide salary range like 1000 to 5000 a month, recruitment agency with no clear client, "build your own team" roles, training or course required before starting, vague job description, missing company name.
+
+Language: mostly English, some Singlish.
+
+Rules:
+- Write the ad exactly as a real employer would. Never use words like "scam", "fake", "fictional", "grey zone" or "example" inside the ad itself.
+- Use many different fictional company names and Telegram handles. Do not reuse the same handle. Do not end handles with 88.
+- Vary how each ad starts; do not begin many ads with the same words.
+- Write phone numbers as [PHONE].

@@ -1,0 +1,7 @@
+telethon
+pandas
+openpyxl
+exa_py
+adaption
+scikit-learn
+numpy
