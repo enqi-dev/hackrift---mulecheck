@@ -82,10 +82,15 @@ def report_card(r: dict) -> str:
         meta.append(f"<span class='m hot'>{icon('repeat', 13)}Reported {r['times']} times</span>")
     text = r["text"].strip()
     text = text[:280] + ("…" if len(text) > 280 else "")
-    tags = [f"<span class='mc-tag'>{icon('user', 12)}{esc(h)}</span>" for h in sorted(r["handles"])]
-    tags += [f"<span class='mc-tag ask'>{icon('alert', 12)}{esc(x[0].upper() + x[1:])}</span>"
+    if r["handles"]:
+        sender = ("<div class='mc-sender'>" + icon("user", 14) + "<span>Reported sender</span>"
+                  + "".join(f"<b>{esc(h)}</b>" for h in sorted(r["handles"])) + "</div>")
+    else:
+        sender = ("<div class='mc-sender none'>" + icon("user", 14)
+                  + "<span>No username: this message was pasted, not forwarded</span></div>")
+    tags = [f"<span class='mc-tag ask'>{icon('alert', 12)}{esc(x[0].upper() + x[1:])}</span>"
              for x in (r.get("behaviours") or "").split(",") if x]
-    return (f"<div class='mc-rep {level.lower()}'><div class='mc-rep-top'>{''.join(meta)}</div>"
+    return (f"<div class='mc-rep {level.lower()}'><div class='mc-rep-top'>{''.join(meta)}</div>{sender}"
             f"<div class='mc-rep-body'>{esc(text).replace(chr(10), '<br>')}</div>"
             f"<div class='mc-rep-foot'>{''.join(tags)}</div></div>")
 
@@ -143,8 +148,9 @@ def live():
 
     left, right = st.columns(2, gap="large")
     with left:
-        html(section("flag", "Senders to flag",
-                     "Usernames named in reports. Anyone who checks a message from them is warned."))
+        html(section("flag", "Reported sender usernames",
+                     "Recruiters and love-scam senders named in reports. Anyone who checks a "
+                     "message from them is warned."))
         if stats["top_handles"]:
             top = pd.DataFrame(stats["top_handles"])
             top["last_seen"] = top["last_seen"].map(ago) if "last_seen" in top else ""

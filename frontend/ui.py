@@ -168,6 +168,13 @@ h1, h2, h3, .mc-sec-h {{ letter-spacing: -0.01em; }}
 .mc-rep-top .hot {{ color: #ff8a7a; font-weight: 600; }}
 .mc-rep-body {{ margin: 12px 0 10px; color: #eaf2f8; line-height: 1.55;
     font-size: 0.95rem; }}
+.mc-sender {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 12px;
+    padding: 8px 12px; border-radius: 10px; background: #2AABEE14; border: 1px solid #2AABEE33;
+    font-size: 0.88rem; color: #8aa0b4; }}
+.mc-sender .mc-ic {{ color: #2AABEE; }}
+.mc-sender b {{ color: #eaf2f8; }}
+.mc-sender.none {{ background: transparent; border-style: dashed; border-color: #2c3e50; }}
+.mc-sender.none .mc-ic {{ color: #5f7488; }}
 .mc-rep-foot {{ display: flex; flex-wrap: wrap; gap: 6px; }}
 .mc-tag {{ display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; border-radius: 8px;
     padding: 3px 9px; background: #1c2a3a; color: #b9cbd9; border: 1px solid #2c3e50; }}
