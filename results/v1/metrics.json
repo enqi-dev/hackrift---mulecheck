@@ -1,0 +1,369 @@
+{
+  "seed": 42,
+  "rows": 1868,
+  "class_counts": {
+    "0": 1046,
+    "1": 822
+  },
+  "checks": {
+    "empty_text": 0,
+    "exact_duplicate_texts": 6,
+    "template_groups": 1783
+  },
+  "A_random_split": {
+    "train_rows": 1490,
+    "test_rows": 378,
+    "train_red_pct": 44.1,
+    "test_red_pct": 43.7,
+    "overall": {
+      "n": 378,
+      "tp": 165,
+      "fp": 0,
+      "fn": 0,
+      "tn": 213,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    },
+    "by_source": {
+      "adaption_invent/job_ad/RED": {
+        "n": 84,
+        "label": "RED",
+        "correct": 84,
+        "accuracy": 1.0
+      },
+      "emscad_kaggle/job_ad/GREEN": {
+        "n": 61,
+        "label": "GREEN",
+        "correct": 61,
+        "accuracy": 1.0
+      },
+      "huggingface_sms/love_scam/RED": {
+        "n": 15,
+        "label": "RED",
+        "correct": 15,
+        "accuracy": 1.0
+      },
+      "real_case/job_ad/RED": {
+        "n": 4,
+        "label": "RED",
+        "correct": 4,
+        "accuracy": 1.0
+      },
+      "real_case/love_scam/RED": {
+        "n": 5,
+        "label": "RED",
+        "correct": 5,
+        "accuracy": 1.0
+      },
+      "synthetic_love/love_scam/GREEN": {
+        "n": 50,
+        "label": "GREEN",
+        "correct": 50,
+        "accuracy": 1.0
+      },
+      "synthetic_love/love_scam/RED": {
+        "n": 57,
+        "label": "RED",
+        "correct": 57,
+        "accuracy": 1.0
+      },
+      "telegram_real/job_ad/GREEN": {
+        "n": 102,
+        "label": "GREEN",
+        "correct": 102,
+        "accuracy": 1.0
+      }
+    },
+    "cv5": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "accuracy_per_fold": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "B_real_world": {
+    "train_rows": 1664,
+    "test_rows": 204,
+    "test_red_real_cases": 46,
+    "test_green_real_ads": 158,
+    "overall": {
+      "n": 204,
+      "tp": 44,
+      "fp": 0,
+      "fn": 2,
+      "tn": 158,
+      "accuracy": 0.9902,
+      "precision": 1.0,
+      "recall": 0.9565,
+      "f1": 0.9778,
+      "false_positive_rate": 0.0,
+      "roc_auc": 1.0
+    },
+    "by_source": {
+      "emscad_kaggle/job_ad/GREEN": {
+        "n": 61,
+        "label": "GREEN",
+        "correct": 61,
+        "accuracy": 1.0
+      },
+      "real_case/job_ad/RED": {
+        "n": 26,
+        "label": "RED",
+        "correct": 26,
+        "accuracy": 1.0
+      },
+      "real_case/love_scam/RED": {
+        "n": 20,
+        "label": "RED",
+        "correct": 18,
+        "accuracy": 0.9
+      },
+      "telegram_real/job_ad/GREEN": {
+        "n": 97,
+        "label": "GREEN",
+        "correct": 97,
+        "accuracy": 1.0
+      }
+    },
+    "threshold_sweep": {
+      "0.3": {
+        "precision": 1.0,
+        "recall": 0.9783,
+        "false_positive_rate": 0.0,
+        "f1": 0.989
+      },
+      "0.4": {
+        "precision": 1.0,
+        "recall": 0.9783,
+        "false_positive_rate": 0.0,
+        "f1": 0.989
+      },
+      "0.5": {
+        "precision": 1.0,
+        "recall": 0.9565,
+        "false_positive_rate": 0.0,
+        "f1": 0.9778
+      },
+      "0.6": {
+        "precision": 1.0,
+        "recall": 0.913,
+        "false_positive_rate": 0.0,
+        "f1": 0.9545
+      },
+      "0.7": {
+        "precision": 1.0,
+        "recall": 0.8478,
+        "false_positive_rate": 0.0,
+        "f1": 0.9176
+      }
+    },
+    "missed_red_examples": [
+      "'Woman' you chat with on TikTok asks you to invest in crypto on her platform and says you must add more money before you can withdraw",
+      "'Singaporean woman' on Facebook refuses video calls and meeting, but asks you to invest in her 'online store'"
+    ],
+    "false_alarm_examples": []
+  },
+  "C_shuffled_label_sanity": {
+    "n": 378,
+    "tp": 66,
+    "fp": 101,
+    "fn": 99,
+    "tn": 112,
+    "accuracy": 0.4709,
+    "precision": 0.3952,
+    "recall": 0.4,
+    "f1": 0.3976,
+    "false_positive_rate": 0.4742,
+    "roc_auc": 0.4461
+  },
+  "D_probes": {
+    "overall": {
+      "n": 36,
+      "tp": 15,
+      "fp": 3,
+      "fn": 3,
+      "tn": 15,
+      "accuracy": 0.8333,
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "f1": 0.8333,
+      "false_positive_rate": 0.1667,
+      "roc_auc": 0.9105
+    },
+    "accuracy_by_kind": {
+      "green_chat": "2/5",
+      "green_telegram": "13/13",
+      "red_carousell": "1/1",
+      "red_chat": "9/9",
+      "red_telegram_subtle": "5/8"
+    },
+    "wrong": [
+      {
+        "y": "1",
+        "p": 0.14,
+        "text": "Title: Brand Ambassador Location: Orchard Working hours: Weekends Salary: $20-28/hr Description: Promote lifes"
+      },
+      {
+        "y": "1",
+        "p": 0.42,
+        "text": "Title: Customer Support Agent (Remote) Location: Work from home Working hours: Any 3 hours Salary: $22/hr Desc"
+      },
+      {
+        "y": "1",
+        "p": 0.11,
+        "text": "Title: Data Entry Assistant Location: Bugis Working hours: Mon-Fri 10am-3pm Salary: $17/hr Description: Key in"
+      },
+      {
+        "y": "0",
+        "p": 0.74,
+        "text": "Hi, are you still hiring for the weekend barista role? I can come for a trial shift on Saturday. I have a resu"
+      },
+      {
+        "y": "0",
+        "p": 0.87,
+        "text": "Hey, my bank card got blocked, do you know which branch I should go to to get a replacement? Is it okay with m"
+      },
+      {
+        "y": "0",
+        "p": 0.68,
+        "text": "Mum asked me to transfer the grocery money to my sister by PayNow, can you remind me her number later?"
+      }
+    ]
+  },
+  "top_red_features": [
+    [
+      "exchange",
+      3.16
+    ],
+    [
+      "our system",
+      3.06
+    ],
+    [
+      "and hand",
+      3.01
+    ],
+    [
+      "help trust",
+      2.97
+    ],
+    [
+      "register sim",
+      2.95
+    ],
+    [
+      "says",
+      2.93
+    ],
+    [
+      "for days",
+      2.9
+    ],
+    [
+      "houston need",
+      2.86
+    ],
+    [
+      "credentials",
+      2.86
+    ],
+    [
+      "and then",
+      2.84
+    ],
+    [
+      "500 in",
+      2.75
+    ],
+    [
+      "500 per",
+      2.73
+    ],
+    [
+      "online boyfriend",
+      2.69
+    ],
+    [
+      "for each",
+      2.68
+    ],
+    [
+      "25 must",
+      2.67
+    ]
+  ],
+  "top_green_features": [
+    [
+      "b2b",
+      -3.69
+    ],
+    [
+      "gul",
+      -3.24
+    ],
+    [
+      "taking and",
+      -3.08
+    ],
+    [
+      "yishun central",
+      -3.07
+    ],
+    [
+      "analyst location",
+      -3.01
+    ],
+    [
+      "administrative matters",
+      -3.0
+    ],
+    [
+      "week 11",
+      -2.95
+    ],
+    [
+      "phone no",
+      -2.92
+    ],
+    [
+      "yishun",
+      -2.84
+    ],
+    [
+      "attendant",
+      -2.8
+    ],
+    [
+      "url",
+      -2.76
+    ],
+    [
+      "3days",
+      -2.74
+    ],
+    [
+      "3days week",
+      -2.74
+    ],
+    [
+      "anytime",
+      -2.71
+    ],
+    [
+      "dubai for",
+      -2.61
+    ]
+  ]
+}
