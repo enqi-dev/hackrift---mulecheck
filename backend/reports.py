@@ -106,18 +106,22 @@ class ReportStore:
             total = db.execute("SELECT COUNT(*) FROM reports").fetchone()[0]
             today = db.execute("SELECT COUNT(*) FROM reports WHERE created_at >= ?",
                                ((_now() - timedelta(days=1)).isoformat(),)).fetchone()[0]
-            top = db.execute("""SELECT handle, COUNT(*) AS n FROM report_handles
-                                GROUP BY handle ORDER BY n DESC LIMIT 10""").fetchall()
+            top = db.execute("""SELECT h.handle, COUNT(*) AS n, MAX(r.created_at) AS last_seen
+                                FROM report_handles h JOIN reports r ON r.id = h.report_id
+                                GROUP BY h.handle ORDER BY n DESC, last_seen DESC
+                                LIMIT 10""").fetchall()
             recent = db.execute("""SELECT r.id, r.text, r.level, r.behaviours, r.channel, r.created_at,
                                    GROUP_CONCAT(h.handle, ' ') AS handles
                                    FROM reports r LEFT JOIN report_handles h ON h.report_id = r.id
                                    GROUP BY r.id ORDER BY r.id DESC LIMIT 20""").fetchall()
             beh = db.execute("SELECT behaviours FROM reports WHERE behaviours != ''").fetchall()
+            senders = db.execute("SELECT COUNT(DISTINCT handle) FROM report_handles").fetchone()[0]
         counts = {}
         for (b,) in beh:
             for x in b.split(","):
                 counts[x] = counts.get(x, 0) + 1
         return {"total": total, "last_24h": today,
+                "senders_total": senders,
                 "top_handles": [dict(r) for r in top],
                 "recent": [dict(r) for r in recent],
                 "behaviours": dict(sorted(counts.items(), key=lambda kv: -kv[1]))}
