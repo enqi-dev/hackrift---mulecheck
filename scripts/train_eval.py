@@ -150,6 +150,13 @@ class TfidfLR:
     def save(self, path):
         json.dump({"vocab": self.vocab, "idf": self.idf, "w": self.w, "b": self.b}, open(path, "w"))
 
+    @classmethod
+    def load(cls, path):
+        d = json.load(open(path))
+        m = cls()
+        m.vocab, m.idf, m.w, m.b = d["vocab"], d["idf"], d["w"], d["b"]
+        return m
+
 
 # ----------------------------------------------------------------- metrics
 def auc(y, p):
