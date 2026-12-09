@@ -17,3 +17,6 @@ data/raw/01_telegram_real_job_ads_report.xlsx
 
 # Search results to review locally
 data/exa_*.csv
+# Patrol state and logs
+data/patrol_state.json
+data/patrol_red_log.csv
