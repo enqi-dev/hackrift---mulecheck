@@ -51,7 +51,7 @@ HELP_TEXT = (
     "<i>MuleCheck gives guidance, not legal advice.</i>"
 )
 
-# Same scenarios as the web Recruiter Simulator
+# Training scenarios for /practice
 PRACTICE = {
     "job": {
         "name": "💼 Telegram job recruiter",
@@ -146,8 +146,8 @@ def result_buttons(key: str, level: str):
     else:
         rows = [[Btn("💬 Safe reply", callback_data=f"reply:{key}"),
                  Btn("📣 Report it", callback_data=f"report:{key}")],
-                [Btn("🆘 I already said yes", callback_data="help"),
-                 Btn("🚨 ScamShield", url=SCAMSHIELD_URL)]]
+                [Btn("🚔 Report to police (ScamShield)", url=SCAMSHIELD_URL)],
+                [Btn("🆘 I already said yes", callback_data="help")]]
     return InlineKeyboardMarkup(rows)
 
 

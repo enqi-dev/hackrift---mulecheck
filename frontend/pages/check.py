@@ -1,12 +1,16 @@
 import streamlit as st
 
 from api_client import check_ad, read_screenshot, report_ad
-from ui import page_setup, render_result
+from ui import TELEGRAM_URL, page_setup, render_result
 
 page_setup("Check a message")
-st.title("🔍 Check a job ad or chat")
-st.caption("Paste a job ad, recruiter message, or a message from someone you met online. "
-           "Remove phone numbers first.")
+st.title("🛡️ MuleCheck")
+st.markdown("#### Is this job offer or message a money mule trap?\n"
+            "Lending your bank account, Singpass, OTP or SIM is a **crime in Singapore**, even if you didn't know. "
+            "Check before you say yes.")
+st.info(f"📱 Recruiters message you on Telegram, so MuleCheck is there too. "
+        f"**[Open MuleCheck on Telegram]({TELEGRAM_URL})** and forward any message to check it.")
+st.caption("Or paste a job ad, recruiter message, or a message from someone you met online below.")
 
 EXAMPLES = {
     "💼 Concert crew": "URGENT! Concert crew $500/week, no experience. Just register your bank account "
