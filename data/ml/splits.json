@@ -1,0 +1,10 @@
+{
+ "seed": 42,
+ "val_pct": 15,
+ "sizes": {
+  "train": 1553,
+  "val": 269,
+  "test": 46
+ },
+ "rule": "(no split column in the canonical data):\n  test  = real_case rows and anything with label_source == \"human\" (real data only)\n  val   = ~15% of the remaining TEMPLATE GROUPS, picked at random with --seed\n  train = the rest\nThe same seed always gives the same split. Change --seed to get a different one.\nRows that share a template (same normalised first 80 chars) always land in the\nsame split, so near-duplicates cannot leak from train into val."
+}

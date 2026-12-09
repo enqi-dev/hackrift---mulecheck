@@ -1,13 +1,19 @@
-# Secrets: never commit
+# Secrets - never upload
 config.py
-.env
 *.session
 *.session-journal
-
-# Raw scraped data may contain personal info
-raw_ads.csv
+.env
+.streamlit/secrets.toml
 
 # Python
 __pycache__/
-.venv/
 *.pyc
+venv/
+.venv/
+
+# Raw scraped data and local outputs that may contain personal info
+raw_ads.csv
+data/raw/01_telegram_real_job_ads_report.xlsx
+
+# Search results to review locally
+data/exa_*.csv
