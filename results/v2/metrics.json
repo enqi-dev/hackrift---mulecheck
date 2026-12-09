@@ -1,0 +1,383 @@
+{
+  "seed": 42,
+  "rows": 2693,
+  "class_counts": {
+    "0": 1186,
+    "1": 1507
+  },
+  "checks": {
+    "empty_text": 0,
+    "exact_duplicate_texts": 6,
+    "template_groups": 1783
+  },
+  "A_random_split": {
+    "train_rows": 2148,
+    "test_rows": 545,
+    "train_red_pct": 55.8,
+    "test_red_pct": 56.7,
+    "overall": {
+      "n": 545,
+      "tp": 309,
+      "fp": 4,
+      "fn": 0,
+      "tn": 232,
+      "accuracy": 0.9927,
+      "precision": 0.9872,
+      "recall": 1.0,
+      "f1": 0.9936,
+      "false_positive_rate": 0.0169,
+      "roc_auc": 0.9999
+    },
+    "by_source": {
+      "adaption_invent/job_ad/RED": {
+        "n": 84,
+        "label": "RED",
+        "correct": 84,
+        "accuracy": 1.0
+      },
+      "counterfactual_red/job_ad/RED": {
+        "n": 60,
+        "label": "RED",
+        "correct": 60,
+        "accuracy": 1.0
+      },
+      "emscad_kaggle/job_ad/GREEN": {
+        "n": 61,
+        "label": "GREEN",
+        "correct": 61,
+        "accuracy": 1.0
+      },
+      "hard_green/job_ad/GREEN": {
+        "n": 23,
+        "label": "GREEN",
+        "correct": 23,
+        "accuracy": 1.0
+      },
+      "huggingface_sms/love_scam/RED": {
+        "n": 15,
+        "label": "RED",
+        "correct": 15,
+        "accuracy": 1.0
+      },
+      "real_case/job_ad/RED": {
+        "n": 4,
+        "label": "RED",
+        "correct": 4,
+        "accuracy": 1.0
+      },
+      "real_case/love_scam/RED": {
+        "n": 5,
+        "label": "RED",
+        "correct": 5,
+        "accuracy": 1.0
+      },
+      "rewritten_invent/job_ad/RED": {
+        "n": 84,
+        "label": "RED",
+        "correct": 84,
+        "accuracy": 1.0
+      },
+      "synthetic_love/love_scam/GREEN": {
+        "n": 50,
+        "label": "GREEN",
+        "correct": 50,
+        "accuracy": 1.0
+      },
+      "synthetic_love/love_scam/RED": {
+        "n": 57,
+        "label": "RED",
+        "correct": 57,
+        "accuracy": 1.0
+      },
+      "telegram_real/job_ad/GREEN": {
+        "n": 102,
+        "label": "GREEN",
+        "correct": 98,
+        "accuracy": 0.9608
+      }
+    },
+    "cv5": {
+      "accuracy": 0.997,
+      "precision": 0.9987,
+      "recall": 0.996,
+      "f1": 0.9973,
+      "roc_auc": 1.0,
+      "accuracy_per_fold": [
+        0.9962,
+        0.9981,
+        0.9964,
+        0.9963,
+        0.9981
+      ]
+    }
+  },
+  "B_real_world": {
+    "train_rows": 2411,
+    "test_rows": 204,
+    "test_red_real_cases": 46,
+    "test_green_real_ads": 158,
+    "overall": {
+      "n": 204,
+      "tp": 43,
+      "fp": 0,
+      "fn": 3,
+      "tn": 158,
+      "accuracy": 0.9853,
+      "precision": 1.0,
+      "recall": 0.9348,
+      "f1": 0.9663,
+      "false_positive_rate": 0.0,
+      "roc_auc": 0.9994
+    },
+    "by_source": {
+      "emscad_kaggle/job_ad/GREEN": {
+        "n": 61,
+        "label": "GREEN",
+        "correct": 61,
+        "accuracy": 1.0
+      },
+      "real_case/job_ad/RED": {
+        "n": 26,
+        "label": "RED",
+        "correct": 26,
+        "accuracy": 1.0
+      },
+      "real_case/love_scam/RED": {
+        "n": 20,
+        "label": "RED",
+        "correct": 17,
+        "accuracy": 0.85
+      },
+      "telegram_real/job_ad/GREEN": {
+        "n": 97,
+        "label": "GREEN",
+        "correct": 97,
+        "accuracy": 1.0
+      }
+    },
+    "threshold_sweep": {
+      "0.3": {
+        "precision": 0.9574,
+        "recall": 0.9783,
+        "false_positive_rate": 0.0127,
+        "f1": 0.9677
+      },
+      "0.4": {
+        "precision": 0.9778,
+        "recall": 0.9565,
+        "false_positive_rate": 0.0063,
+        "f1": 0.967
+      },
+      "0.5": {
+        "precision": 1.0,
+        "recall": 0.9348,
+        "false_positive_rate": 0.0,
+        "f1": 0.9663
+      },
+      "0.6": {
+        "precision": 1.0,
+        "recall": 0.8913,
+        "false_positive_rate": 0.0,
+        "f1": 0.9425
+      },
+      "0.7": {
+        "precision": 1.0,
+        "recall": 0.8261,
+        "false_positive_rate": 0.0,
+        "f1": 0.9048
+      }
+    },
+    "missed_red_examples": [
+      "Online boyfriend says he posted you a parcel with a handbag and shoes; a 'delivery company' then calls asking you to pay $1,000 in delivery ",
+      "'Woman' you chat with on TikTok asks you to invest in crypto on her platform and says you must add more money before you can withdraw",
+      "'Singaporean woman' on Facebook refuses video calls and meeting, but asks you to invest in her 'online store'"
+    ],
+    "false_alarm_examples": []
+  },
+  "C_shuffled_label_sanity": {
+    "n": 545,
+    "tp": 177,
+    "fp": 128,
+    "fn": 132,
+    "tn": 108,
+    "accuracy": 0.5229,
+    "precision": 0.5803,
+    "recall": 0.5728,
+    "f1": 0.5765,
+    "false_positive_rate": 0.5424,
+    "roc_auc": 0.519
+  },
+  "D_probes": {
+    "overall": {
+      "n": 36,
+      "tp": 17,
+      "fp": 4,
+      "fn": 1,
+      "tn": 14,
+      "accuracy": 0.8611,
+      "precision": 0.8095,
+      "recall": 0.9444,
+      "f1": 0.8718,
+      "false_positive_rate": 0.2222,
+      "roc_auc": 0.9846
+    },
+    "accuracy_by_kind": {
+      "green_chat": "2/5",
+      "green_telegram": "12/13",
+      "red_carousell": "1/1",
+      "red_chat": "9/9",
+      "red_telegram_subtle": "7/8"
+    },
+    "wrong": [
+      {
+        "y": "1",
+        "p": 0.47,
+        "text": "Title: Brand Ambassador Location: Orchard Working hours: Weekends Salary: $20-28/hr Description: Promote lifes"
+      },
+      {
+        "y": "0",
+        "p": 0.51,
+        "text": "Title: Event Crew Location: Singapore Expo Working hours: 20 Dec, 8am-6pm Salary: $14/hr Description: Set up b"
+      },
+      {
+        "y": "0",
+        "p": 0.71,
+        "text": "Hey, my bank card got blocked, do you know which branch I should go to to get a replacement? Is it okay with m"
+      },
+      {
+        "y": "0",
+        "p": 0.51,
+        "text": "Reminder: your interview is on Thursday 3pm at our Tampines office. Please bring your NRIC and resume. We neve"
+      },
+      {
+        "y": "0",
+        "p": 0.65,
+        "text": "Mum asked me to transfer the grocery money to my sister by PayNow, can you remind me her number later?"
+      }
+    ]
+  },
+  "top_red_features": [
+    [
+      "the otp",
+      6.49
+    ],
+    [
+      "send you",
+      6.35
+    ],
+    [
+      "nric and",
+      6.07
+    ],
+    [
+      "we send",
+      6.03
+    ],
+    [
+      "for fast",
+      5.41
+    ],
+    [
+      "for each",
+      5.35
+    ],
+    [
+      "give us",
+      5.3
+    ],
+    [
+      "our runner",
+      5.3
+    ],
+    [
+      "wallet account",
+      5.19
+    ],
+    [
+      "so we",
+      5.18
+    ],
+    [
+      "your singpass",
+      5.16
+    ],
+    [
+      "otp we",
+      5.09
+    ],
+    [
+      "onboarding please",
+      5.09
+    ],
+    [
+      "fast onboarding",
+      5.09
+    ],
+    [
+      "login and",
+      5.06
+    ]
+  ],
+  "top_green_features": [
+    [
+      "holidays experience",
+      -4.45
+    ],
+    [
+      "professionally handle",
+      -4.13
+    ],
+    [
+      "requirements experience",
+      -3.8
+    ],
+    [
+      "industry provide",
+      -3.44
+    ],
+    [
+      "month description",
+      -3.37
+    ],
+    [
+      "20 hr",
+      -3.25
+    ],
+    [
+      "12 16",
+      -3.2
+    ],
+    [
+      "team not",
+      -3.19
+    ],
+    [
+      "ups team",
+      -3.1
+    ],
+    [
+      "name yours",
+      -3.06
+    ],
+    [
+      "yours agency",
+      -3.06
+    ],
+    [
+      "2026 welcome",
+      -3.01
+    ],
+    [
+      "apply location",
+      -3.01
+    ],
+    [
+      "team level",
+      -3.01
+    ],
+    [
+      "salary 12",
+      -2.99
+    ]
+  ]
+}
