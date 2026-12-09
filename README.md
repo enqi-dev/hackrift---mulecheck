@@ -40,6 +40,8 @@ MuleCheck reads a job ad or chat and tells youth, in simple words:
 3. **"What happens to you" timeline.** Real consequences from real Singapore cases.
 4. **Recruiter Simulator** *(in progress)*. An AI plays a scam recruiter so students can practise spotting the tricks.
 5. **💔 Love scam check** *(early version)*. Spots when an online "partner" asks you to move money or share your account. See [docs/LOVE_SCAM.md](docs/LOVE_SCAM.md).
+6. **📱 Telegram bot.** Forward a message or send a screenshot, get the result where recruiting happens. One-tap Report. See [bot/README.md](bot/README.md).
+7. **👥 "Seen before" + 📡 Live Reports.** Every report (Telegram or web) goes into one shared database. Reworded copies of a reported message, and reported recruiter handles, are flagged for the next person.
 
 ---
 
@@ -180,7 +182,9 @@ python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --seed 42 -
 - [x] 20 real love scam cases added (`scam_type = love_scam`)
 - [x] Love scam training chats added (605 after removing near-duplicates)
 - [ ] Train the MuleCheck model with Adaption
-- [ ] Website: job checker, SafeJobs feed, Recruiter Simulator
+- [x] Website: job checker, SafeJobs feed, Recruiter Simulator
+- [x] Telegram bot (text + screenshots, report button, practice mode)
+- [x] Shared reports database + Live Reports dashboard
 
 ---
 

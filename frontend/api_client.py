@@ -17,8 +17,13 @@ returns:
   "questions":  [str],            # shown for AMBER
   "timeline":   [{"step": str, "detail": str}],   # shown for RED
   "safe_reply": str,              # message to back out safely
-  "seen_count": int               # times this (or a similar) ad was reported
+  "seen_count": int               # similar known scam messages in our dataset
 }
+Extra fields from the shared reports DB (backend/reports.py):
+  "reports_total", "reports_7d": int   # times users reported this (or a reworded copy)
+  "handles": [str], "handle_reports": {handle: count}
+POST {API}/report  body: {"text": ..., "handle": optional}   -> adds a user report
+GET  {API}/stats                                             -> numbers for the Live Reports page
 """
 import os
 import re
@@ -29,22 +34,27 @@ import requests
 API_URL = os.getenv("MULECHECK_API_URL", "").rstrip("/")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-_engine = None
+_service = None
 _engine_error = None
 
 
-def get_engine():
-    """Load the real engine once (trains in a few seconds). None if it can't load."""
-    global _engine, _engine_error
-    if _engine is None and _engine_error is None:
+def get_service():
+    """Load the real engine + shared reports DB once (trains in a few seconds). None if it can't load."""
+    global _service, _engine_error
+    if _service is None and _engine_error is None:
         try:
             if ROOT not in sys.path:
                 sys.path.insert(0, ROOT)
-            from backend.engine import MuleCheckEngine
-            _engine = MuleCheckEngine()
+            from backend.service import MuleCheckService
+            _service = MuleCheckService()
         except Exception as e:  # missing packages or data
             _engine_error = str(e)
-    return _engine
+    return _service
+
+
+def get_engine():
+    svc = get_service()
+    return svc.engine if svc else None
 
 TIMELINE = [
     ("Money arrives", "Scam money lands in your bank account."),
@@ -119,8 +129,41 @@ def check_ad(text: str) -> dict:
         r = requests.post(f"{API_URL}/check", json={"text": text}, timeout=30)
         r.raise_for_status()
         return r.json()
-    eng = get_engine()
-    return eng.check(text) if eng else _mock_check(text)
+    svc = get_service()
+    return svc.check(text) if svc else _mock_check(text)
+
+
+def report_ad(text: str) -> dict:
+    """Add a message to the shared reports DB (same one the Telegram bot uses)."""
+    if API_URL:
+        r = requests.post(f"{API_URL}/report", json={"text": text}, timeout=30)
+        r.raise_for_status()
+        return r.json()
+    svc = get_service()
+    if not svc:
+        raise RuntimeError("Reporting needs the real checker (install backend/requirements.txt).")
+    return svc.report(text, channel="web")
+
+
+def get_stats() -> dict | None:
+    """Live numbers for the dashboard. None in mock mode."""
+    if API_URL:
+        r = requests.get(f"{API_URL}/stats", timeout=30)
+        r.raise_for_status()
+        return r.json()
+    svc = get_service()
+    return svc.store.stats() if svc else None
+
+
+def read_screenshot(data: bytes) -> str:
+    """Screenshot bytes -> text. Raises RuntimeError if OCR isn't set up."""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from backend.ocr import image_to_text, ocr_available
+    if not ocr_available():
+        raise RuntimeError("Screenshot reading needs Tesseract: `brew install tesseract` (Mac) "
+                           "and `pip install pytesseract Pillow`.")
+    return image_to_text(data)
 
 
 def mode() -> str:

@@ -26,13 +26,13 @@ DATA = os.path.join(ROOT, "data", "final", "mulecheck_data.csv")
 BEHAVIOURS = {
     "receive and pass on money": (
         "Receive and pass on money through your account",
-        r"(receive|transfer|forward|send|pass)\w*\b.{0,40}\b(money|funds|payment|cash|it)\b.{0,40}\b(to|on|back)\b"
+        r"(receive|transfer|forward|send|pass)\w*\b.{0,40}\b(money|funds|payments?|cash|it)\b.{0,40}\b(to|on|back)\b"
         r"|per transfer|keep \d+ ?%|\d+ ?% (commission|cut)|commission per",
     ),
     "hand over bank account or card": (
         "Hand over your bank account, card or login",
         r"(bank|atm|debit|credit) ?(account|card)s?\b.{0,40}(rent|lend|borrow|use|give|send|pass|hand)"
-        r"|(rent|lend|borrow|use|give|send|pass|hand)\w*\b.{0,30}(bank|atm|debit|credit) ?(account|card)"
+        r"|(rent|lend|borrow|use|give|send|pass|hand|register)\w*\b.{0,30}(bank|atm|debit|credit) ?(account|card)"
         r"|internet banking (login|details|password)|\bpin\b",
     ),
     "give Singpass/OTP/NRIC": (
