@@ -4,6 +4,8 @@
 
 Built for **HackRift 2026** (SIT, 7–11 Dec) · Theme: *How might we harness AI to make the world more safe, inclusive and resilient?*
 
+**🤖 Try it:** message [@MuleCheckBot](https://t.me/MuleCheckBot) on Telegram. Forward it a job ad or chat, or send a screenshot.
+
 ---
 
 ## 🚨 The problem
@@ -138,7 +140,7 @@ hackrift---mulecheck/
 │
 ├── backend/             ← the checker: rules + model + look-alikes, shared reports DB, OCR, API
 ├── bot/                 ← @MuleCheckBot, group filter, SafeJobs Patrol, all bot wording (messages.py)
-├── frontend/            ← the live dashboard (Streamlit)
+├── frontend/            ← the live dashboard (Streamlit); also starts the bot when deployed online
 ├── models/metrics.json  ← test results shown on the dashboard
 ├── results/v1, v2, v3/  ← results of each data version
 │
@@ -191,7 +193,14 @@ python -m streamlit run frontend/app.py
 ```
 Only **one** copy of the bot can run at a time. Reports are saved on the laptop running the bot (`data/reports.db`), so run the dashboard on that same laptop.
 
-More: [bot/README.md](bot/README.md) (commands, group chats, SafeJobs Patrol) · [backend/README.md](backend/README.md) (API) · [frontend/README.md](frontend/README.md) (dashboard)
+**Or run it online.** One free Streamlit Community Cloud app runs **both** the dashboard and the bot (`frontend/bot_runner.py`), so judges and users need nothing installed. Steps: [frontend/README.md → Deploy online](frontend/README.md#deploy-online-streamlit-community-cloud).
+
+> **Running it online (demo day)**
+> - Only **one** copy of the bot may run. While the Streamlit app is live, don't run `bot/telegram_bot.py` on any laptop.
+> - After pushing to `main`, open Streamlit Cloud → **Manage app → Reboot app**, so the bot picks up the new code and doesn't start twice. Avoid pushing during judging.
+> - Free apps sleep when nobody visits, and the bot then stops replying. Open the link before the demo and every few hours.
+
+More: [bot/README.md](bot/README.md) (commands, group chats, SafeJobs Patrol) · [backend/README.md](backend/README.md) (API) · [frontend/README.md](frontend/README.md) (dashboard, deploying)
 
 ### B. Rebuild the data
 
@@ -212,13 +221,6 @@ python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --seed 42 -
 ```
 **Only want to train a model?** Use `data/ml/mulecheck_ml_ready.csv`, which is already split. No keys needed.
 
-**Run the bot and dashboard:** see [bot/README.md](bot/README.md) and [frontend/README.md](frontend/README.md) (including how to deploy online).
-
-> **Running it online (demo day)**
-> - Only **one** copy of the bot may run. While the Streamlit app is live, don't run `bot/telegram_bot.py` on any laptop.
-> - After pushing to `main`, open Streamlit Cloud → **Manage app → Reboot app**, so the bot picks up the new code and doesn't start twice. Avoid pushing during judging.
-> - Free apps sleep when nobody visits, and the bot then stops replying. Open the link before the demo and every few hours.
-
 ---
 
 ## 🗺️ Progress
@@ -238,7 +240,9 @@ python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --seed 42 -
 - [x] SafeJobs channel + Patrol (`bot/patrol.py`)
 - [x] Shared reports database + "seen before" warnings
 - [x] Live dashboard website (reported senders, latest reports, test results)
-- [ ] Host the bot and dashboard online (today they run on one team laptop)
+- [x] Online deployment: one Streamlit Community Cloud app runs the dashboard and the bot together
+- [x] Privacy: the public dashboard hides phone numbers in reports
+- [ ] Keep it online after the hackathon (free apps sleep when unused)
 
 ---
 

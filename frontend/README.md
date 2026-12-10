@@ -20,6 +20,9 @@ picked up there):
 python -m streamlit run frontend/app.py
 ```
 
+For privacy the page never shows phone numbers: they appear as `[phone hidden]` in
+report text and are left out of the sender list (the database keeps them for "seen before").
+
 Reports arrive from the bot (and any web client) into the shared
 `data/reports.db`; the dashboard refreshes every 5 seconds. Senders are
 identified from @handles in the message or from the Telegram username of
