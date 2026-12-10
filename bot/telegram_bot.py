@@ -1,6 +1,6 @@
 """MuleCheck Telegram bot.
 
-Forward a job ad or chat (or send a screenshot) -> RED / AMBER / GREEN, the warning signs,
+Forward a job ad or chat -> RED / AMBER / GREEN, the warning signs,
 "what happens to you", a safe reply and a one-tap Report button.
 
 Run from the repo root (no API server needed, it loads the same engine directly):
@@ -214,7 +214,7 @@ async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         return await practice_turn(update, ctx)
     text = msg.text or msg.caption or ""
     if len(text.strip()) < 8:
-        return await msg.reply_text("Forward me the whole job ad or chat message, or send a screenshot.")
+        return await msg.reply_text("Forward me the whole job ad or chat message, or paste its text.")
     await run_check(update, ctx, text)
 
 
@@ -225,8 +225,8 @@ async def on_photo(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
         if msg.caption:
             return await run_check(update, ctx, msg.caption)
         if private:
-            await msg.reply_text("I can't read screenshots on this computer yet "
-                                 "(Tesseract isn't installed). Please paste or forward the text.")
+            await msg.reply_text("I can't check pictures yet. Please forward the message, "
+                                 "or paste its text here.")
         return
     if private:
         await msg.reply_chat_action("typing")
@@ -304,7 +304,9 @@ def get_token() -> str:
 
 def build_app(token: str) -> Application:
     app = Application.builder().token(token).build()
-    app.bot_data["ocr"] = ocr_available()
+    # Screenshot reading is switched off for now: photos get a "please paste the text" reply
+    # (a caption is still checked). Set MULECHECK_SCREENSHOTS=1 to turn it back on.
+    app.bot_data["ocr"] = os.environ.get("MULECHECK_SCREENSHOTS") == "1" and ocr_available()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_cmd))
     app.add_handler(CommandHandler("practice", practice))
@@ -327,7 +329,7 @@ def main():
     log.info("Checking the SafeJobs ads...")
     feed = SafeJobsFeed(service)
     app = build_app(token)
-    log.info("Screenshots (OCR): %s", "on" if app.bot_data["ocr"] else "off (install Tesseract)")
+    log.info("Screenshots (OCR): %s", "on" if app.bot_data["ocr"] else "off")
     log.info("MuleCheck bot is running. Press Ctrl+C to stop.")
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 

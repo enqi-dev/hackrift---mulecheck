@@ -1,12 +1,12 @@
 # MuleCheck Telegram bot
 
-Youth forward a job ad or chat (or send a **screenshot**) to the bot and get:
+Youth forward or paste a job ad or chat to the bot and get:
 🔴/🟠/🟢 result · the warning signs with the exact words · **"what happens to you"** timeline ·
 💬 safe reply · 📣 one-tap **Report** · 👥 **"seen before"** if other users reported it (even reworded).
 
 | Command | What it does |
 |---|---|
-| *(forward / paste / screenshot)* | Check the message |
+| *(forward / paste)* | Check the message |
 | `/jobs` or `/jobs event` | Real part-time jobs, already checked (the same feed as the SafeJobs channel) |
 | `/practice` | Chat with a fake recruiter, then see the tricks they used |
 | `/help` | Already said yes? What to do now |
@@ -19,7 +19,7 @@ Youth forward a job ad or chat (or send a **screenshot**) to the bot and get:
    ```
    pip install -r backend/requirements.txt
    ```
-4. For screenshots, install Tesseract once: `brew install tesseract` (Mac) or the
+4. Screenshots are switched off for now. To turn them on, set `MULECHECK_SCREENSHOTS=1` and install Tesseract once: `brew install tesseract` (Mac) or the
    [Windows installer](https://github.com/UB-Mannheim/tesseract/wiki). Without it the bot still works on text.
 
 ## Run (from the repo root)

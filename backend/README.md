@@ -44,5 +44,5 @@ Besides the agreed `/check` contract, the backend also returns `behaviours`, `mo
 - `/check` also returns `reports_total`, `reports_7d`, `handles` and `handle_reports` from that database
   (matched by character n-grams, so reworded copies still count).
 - `GET /stats` gives the numbers for the live dashboard (counts, reported senders, latest reports).
-- `backend/ocr.py` reads screenshots (needs Tesseract: `brew install tesseract`).
+- `backend/ocr.py` reads screenshots (needs Tesseract: `brew install tesseract`). Switched off in the bot for now; set `MULECHECK_SCREENSHOTS=1` to turn it on.
 - The Telegram bot (`bot/telegram_bot.py`) uses the same `backend/service.py`, so it shares all of this.
