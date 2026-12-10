@@ -4,7 +4,7 @@
 
 Built for **HackRift 2026** (SIT, 7–11 Dec) · Theme: *How might we harness AI to make the world more safe, inclusive and resilient?*
 
-**🤖 Try it:** message [@MuleCheckBot](https://t.me/MuleCheckBot) on Telegram. Forward it a job ad or chat, or send a screenshot.
+**🤖 Try it:** message [@MuleCheckBot](https://t.me/MuleCheckBot) on Telegram. Forward or paste a job ad or chat.
 
 ---
 
@@ -37,7 +37,7 @@ MuleCheck reads a job ad or chat and tells youth, in simple words:
 | 🟢 **GREEN** | Looks normal | Nothing to worry about |
 
 ### Main features
-1. **📱 Telegram bot.** Forward a message or send a screenshot, get the result where recruiting happens. One-tap Report, `/practice` (chat with a fake recruiter) and `/help` (already said yes?). See [bot/README.md](bot/README.md).
+1. **📱 Telegram bot.** Forward or paste a message, get the result where recruiting happens. One-tap Report, `/practice` (chat with a fake recruiter) and `/help` (already said yes?). See [bot/README.md](bot/README.md).
 2. **✅ SafeJobs.** Real part-time ads from public SG Telegram job channels, each one checked: mule ads blocked, AMBER ads come with questions to ask, and ads from recruiters that users reported are blocked live. In the bot (`/jobs`, or "Show me safe jobs instead" after a RED result), and as a SafeJobs Telegram channel kept up to date by `bot/patrol.py`.
 3. **"What happens to you" timeline.** Real consequences from real Singapore cases.
 4. **👥 "Seen before".** Every report goes into one shared database. Reworded copies of a reported message, and reported recruiter usernames, are flagged for the next person.
@@ -123,7 +123,7 @@ The checker is tested on **real messages it never saw while learning**: the 46 r
 | **Python, pandas, scikit-learn** | Cleaning data and the MuleCheck model (TF-IDF + logistic regression) |
 | **python-telegram-bot** | The @MuleCheckBot Telegram bot |
 | **FastAPI, Streamlit** | The checker API and the live dashboard |
-| **Tesseract (pytesseract)** | Reading text from screenshots |
+| **Tesseract (pytesseract)** | Reading text from screenshots (built, switched off for now: future work) |
 
 ---
 
@@ -180,7 +180,7 @@ hackrift---mulecheck/
 ```bash
 pip install -r backend/requirements.txt -r frontend/requirements.txt
 ```
-For screenshots, also install Tesseract: `brew install tesseract` (Mac) or the [Windows installer](https://github.com/UB-Mannheim/tesseract/wiki).
+Screenshots are switched off for now. To turn them on, set `MULECHECK_SCREENSHOTS=1` and install Tesseract: `brew install tesseract` (Mac) or the [Windows installer](https://github.com/UB-Mannheim/tesseract/wiki).
 
 **2. Add the bot token.** Copy `config_TEMPLATE.py` to `config.py` and paste the token from @BotFather into `TELEGRAM_BOT_TOKEN`. Get it privately from the bot's owner; never post it in a group chat or on GitHub.
 
@@ -235,7 +235,8 @@ python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --seed 42 -
 - [x] Train and test the MuleCheck model (TF-IDF + logistic regression, v3 data): 39 of 46 real cases, 0 false alarms on 158 real ads
 - [x] Harder training data (v2) and everyday chat (v3) to stop false alarms
 - [ ] Improve love scam detection (13 of 20 real cases today)
-- [x] Telegram bot (text + screenshots, report button, practice mode, `/jobs`, `/help`)
+- [ ] Turn screenshot checking back on (built with Tesseract OCR, switched off until it runs reliably online), for scams on Instagram, WhatsApp and TikTok
+- [x] Telegram bot (text, report button, practice mode, `/jobs`, `/help`)
 - [x] Bot in group chats (quiet, only warns on RED)
 - [x] SafeJobs channel + Patrol (`bot/patrol.py`)
 - [x] Shared reports database + "seen before" warnings

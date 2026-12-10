@@ -121,7 +121,7 @@ instant check. Every report shows up here, so everyone can see which senders and
 around right now.</div>
 <div class='mc-steps'>
   <div class='mc-stepc'><div class='n'>{icon('send', 20)}<small>01</small></div>
-    <b>Forward it</b><p>Send the job offer, DM or a screenshot to the bot.</p></div>
+    <b>Forward it</b><p>Forward or paste the job offer or DM to the bot.</p></div>
   <div class='mc-stepc'><div class='n'>{icon('search', 20)}<small>02</small></div>
     <b>Get a verdict</b><p>High risk, check first or looks normal, with the red flags and what
     happens if you say yes.</p></div>

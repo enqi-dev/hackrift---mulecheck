@@ -39,14 +39,14 @@ HELP_HEAD = "Already said yes? You can still act."
 
 WELCOME = (
     "Got a job offer or a message asking you to use your bank account, Singpass or SIM?\n\n"
-    "Forward it to me, paste it, or send a screenshot. I'll tell you if it's a "
+    "Forward it to me or paste it. I'll tell you if it's a "
     "money mule trap and what would happen to you.\n\n"
     "/jobs  real part-time jobs, already checked (try /jobs event)\n"
     "/practice  chat with a fake recruiter and spot the tricks\n"
     "/help  already said yes? what to do now"
 )
 
-SHORT_TEXT_HINT = "Forward me the whole job ad or chat message, or send a screenshot."
+SHORT_TEXT_HINT = "Forward me the whole job ad or chat message, or paste its text."
 PRACTICE_INTRO = (
     "Practice mode\nI'll pretend to be a scammer. Reply like you normally would, "
     "and watch for the warning signs. Type /stop to quit.\n\n"
