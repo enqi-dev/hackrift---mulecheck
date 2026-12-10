@@ -4,6 +4,8 @@
 
 Built for **HackRift 2026** (SIT, 7–11 Dec) · Theme: *How might we harness AI to make the world more safe, inclusive and resilient?*
 
+**🤖 Try it:** message [@MuleCheckBot](https://t.me/MuleCheckBot) on Telegram. Forward it a job ad or chat, or send a screenshot.
+
 ---
 
 ## 🚨 The problem
@@ -36,11 +38,12 @@ MuleCheck reads a job ad or chat and tells youth, in simple words:
 
 ### Main features
 1. **📱 Telegram bot.** Forward a message or send a screenshot, get the result where recruiting happens. One-tap Report, `/practice` (chat with a fake recruiter) and `/help` (already said yes?). See [bot/README.md](bot/README.md).
-2. **✅ SafeJobs.** Real part-time ads from public SG Telegram job channels, each one checked: mule ads blocked, AMBER ads come with questions to ask, and ads from recruiters that users reported are blocked live. On the website and in the bot (`/jobs`, or "Show me safe jobs instead" after a RED result).
+2. **✅ SafeJobs.** Real part-time ads from public SG Telegram job channels, each one checked: mule ads blocked, AMBER ads come with questions to ask, and ads from recruiters that users reported are blocked live. In the bot (`/jobs`, or "Show me safe jobs instead" after a RED result), and as a SafeJobs Telegram channel kept up to date by `bot/patrol.py`.
 3. **"What happens to you" timeline.** Real consequences from real Singapore cases.
-4. **👥 "Seen before" + 📡 Live Reports.** Every report (Telegram or web) goes into one shared database. Reworded copies of a reported message, and reported recruiter handles, are flagged for the next person.
+4. **👥 "Seen before".** Every report goes into one shared database. Reworded copies of a reported message, and reported recruiter usernames, are flagged for the next person.
 5. **💔 Love scam check** *(early version)*. Spots when an online "partner" asks you to move money or share your account. See [docs/LOVE_SCAM.md](docs/LOVE_SCAM.md).
-6. **🌐 Website** with four pages: **Check a message** (text or screenshot), **SafeJobs**, **Live Reports** and **Results**.
+6. **📡 Live dashboard** (website). One page: what MuleCheck is, live report counts, the **reported sender usernames**, what the scams ask for, the latest reports, and how accurate the checker is on real cases. See [frontend/README.md](frontend/README.md).
+7. **👥 Group chats.** Add the bot to a group: it stays quiet and only warns on RED messages.
 
 ---
 
@@ -83,23 +86,28 @@ Plus **133 real Telegram ads** in `data/final/needs_human_label.csv` that our te
 
 `scripts/prepare_data.py` enforces this automatically: `real_case` and hand-labelled rows always go to the **test** set.
 
-### Baseline results (honest check)
-Running `python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --seed 42 --baseline` (split: train 1,553 · val 269 · test 46 real cases):
+### Results (honest check)
+The checker is tested on **real messages it never saw while learning**: the 46 real police/news cases (RED) and 158 real job ads (GREEN). Reproduce with `python scripts/train_eval.py --data data/ml/mulecheck_ml_ready_v3.csv --out results/v3`. The dashboard shows a copy of `results/v3/metrics.json` saved as `models/metrics.json`.
 
-| Real test cases | Caught by the text model (TF-IDF) |
+| Real test messages | Result (model, final v3 data) |
 |---|---|
-| Job-ad mule recruitment | **25 of 26** |
-| 💔 Love scams (mules + "send me your money") | **19 of 20** |
-| **Total** | **44 of 46 (96%)** |
+| Job-ad mule recruitment cases | **26 of 26** caught |
+| 💔 Love scam cases | **13 of 20** caught |
+| **All real scam cases** | **39 of 46 (85%)** caught |
+| Real job ads wrongly flagged | **0 of 158** (no false alarms) |
 
 **What this tells us:**
-- ✅ Adding the love scam chats helped **both** sides. Love scams went from 14 → **19 of 20**, and job ads from 21 → **25 of 26**, because the money requests are similar.
-- ⚠️ Validation accuracy is **1.00**, which means generated examples are **too easy** to tell apart. Only the **real** test cases count.
-- ⚠️ The test set is **all RED**, so it measures how many scams are caught, not false alarms. We need real GREEN/AMBER ads, which is what the hand-labelling in `needs_human_label.csv` provides.
+- ✅ It never called a real job ad a scam, and it caught every real job-ad mule case.
+- ⚠️ **Love scams are the weak spot.** The 7 misses are all love scams where the message is mostly "my online partner needs help", with few money-mule words.
+- ⚠️ Accuracy on our own **generated** data is ~99.9%, which is too easy. Only the real-data numbers count.
+- 📈 The first baseline caught 44 of 46, but it was tested on scam cases only, so it could not see false alarms. Adding real GREEN ads and everyday chat to training (v2, v3) removed false alarms and cost some love-scam recall.
+
+👉 Full details, all three data versions and how to reproduce: **[docs/MACHINE_LEARNING.md](docs/MACHINE_LEARNING.md)**
 
 ### Privacy
 - Only **public** Telegram channels were read, slowly, and we never posted or messaged anyone
-- Phone numbers → `[PHONE]`; real Telegram handles → `[HANDLE]`
+- Phone numbers → `[PHONE]`; real Telegram handles → `[HANDLE]` (in our dataset)
+- User reports: the live dashboard never shows phone numbers, in the message or as a sender. The full report stays in the database only, so "seen before" can still recognise repeat scams.
 - API keys and Telegram login files are **never** uploaded (see `.gitignore`)
 
 ---
@@ -108,11 +116,14 @@ Running `python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --
 
 | Tool | What we use it for |
 |---|---|
-| **Adaption** | Generating training data (Invent) and powering the MuleCheck AI |
+| **Adaption** | Generating training data (Invent) |
 | **Exa** | Searching the web for real scam cases and checking if companies are real |
 | **Kiro** | AI code editor used to build the project |
-| **Telethon** | Reading public Telegram job channels |
-| **Python, pandas, scikit-learn** | Cleaning data and baseline models |
+| **Telethon** | Reading public Telegram job channels (data collection and SafeJobs Patrol) |
+| **Python, pandas, scikit-learn** | Cleaning data and the MuleCheck model (TF-IDF + logistic regression) |
+| **python-telegram-bot** | The @MuleCheckBot Telegram bot |
+| **FastAPI, Streamlit** | The checker API and the live dashboard |
+| **Tesseract (pytesseract)** | Reading text from screenshots |
 
 ---
 
@@ -123,34 +134,75 @@ hackrift---mulecheck/
 ├── README.md            ← you are here
 ├── SCHEMA.md            ← the standard data format (job ads + love scams)
 ├── DATA_SOURCES.md      ← where every data file comes from
-├── requirements.txt     ← Python libraries
+├── requirements.txt     ← libraries for the data scripts
 ├── config_TEMPLATE.py   ← copy to config.py and add your keys
 ├── channels.txt         ← Telegram job channels to read
 │
+├── backend/             ← the checker: rules + model + look-alikes, shared reports DB, OCR, API
+├── bot/                 ← @MuleCheckBot, group filter, SafeJobs Patrol, all bot wording (messages.py)
+├── frontend/            ← the live dashboard (Streamlit); also starts the bot when deployed online
+├── models/metrics.json  ← test results shown on the dashboard
+├── results/v1, v2, v3/  ← results of each data version
+│
 ├── docs/
+│   ├── MACHINE_LEARNING.md  ← the model, data versions and results
 │   ├── LOVE_SCAM.md         ← plan for the love scam feature
 │   └── invent_prompts.txt   ← prompts we gave Adaption Invent
 │
-├── scripts/             ← run from the main folder, in this order
+├── scripts/             ← run from the main folder
 │   ├── collect_ads_multi.py   1. read Telegram job channels
 │   ├── find_real_scams.py     2. find real scam cases with Exa (--topic love for love scams)
 │   ├── make_schema_file.py    3. clean + combine → main data file
-│   └── prepare_data.py        4. train/val/test split + ML file + baseline
+│   ├── prepare_data.py        4. train/val/test split + ML file + baseline
+│   ├── make_v2_data.py        5. v2: harder synthetic ads
+│   ├── make_v3_data.py        6. v3: everyday chat, to stop false alarms
+│   ├── train_eval.py          7. train + honest test → results/, models/metrics.json
+│   ├── eval_engine.py         check the full checker on held-out sets
+│   └── predict.py             score one message, no installs needed
 │
 └── data/
     ├── raw/             ← 6 source files (see DATA_SOURCES.md)
     ├── final/
     │   ├── mulecheck_data.csv      ⭐ MAIN data file
     │   └── needs_human_label.csv   real ads for the team to label
-    └── ml/
-        ├── mulecheck_ml_ready.csv  ready for training (already split)
-        ├── mulecheck_clean.csv
-        └── splits.json             random seed + split sizes
+    ├── ml/              ← ready-to-train files (v1, v2, v3) + splits.json
+    ├── eval/            ← hand-written probes + everyday chat, never trained on
+    └── reports.db       ← user reports (created when the bot runs, never uploaded)
 ```
 
 ---
 
 ## ▶️ How to run it
+
+### A. Run MuleCheck (bot + dashboard)
+
+**1. Install** (once, from the main folder):
+```bash
+pip install -r backend/requirements.txt -r frontend/requirements.txt
+```
+For screenshots, also install Tesseract: `brew install tesseract` (Mac) or the [Windows installer](https://github.com/UB-Mannheim/tesseract/wiki).
+
+**2. Add the bot token.** Copy `config_TEMPLATE.py` to `config.py` and paste the token from @BotFather into `TELEGRAM_BOT_TOKEN`. Get it privately from the bot's owner; never post it in a group chat or on GitHub.
+
+**3. Start both** (two terminals, both in the main folder):
+```bash
+python bot/telegram_bot.py
+```
+```bash
+python -m streamlit run frontend/app.py
+```
+Only **one** copy of the bot can run at a time. Reports are saved on the laptop running the bot (`data/reports.db`), so run the dashboard on that same laptop.
+
+**Or run it online.** One free Streamlit Community Cloud app runs **both** the dashboard and the bot (`frontend/bot_runner.py`), so judges and users need nothing installed. Steps: [frontend/README.md → Deploy online](frontend/README.md#deploy-online-streamlit-community-cloud).
+
+> **Running it online (demo day)**
+> - Only **one** copy of the bot may run. While the Streamlit app is live, don't run `bot/telegram_bot.py` on any laptop.
+> - After pushing to `main`, open Streamlit Cloud → **Manage app → Reboot app**, so the bot picks up the new code and doesn't start twice. Avoid pushing during judging.
+> - Free apps sleep when nobody visits, and the bot then stops replying. Open the link before the demo and every few hours.
+
+More: [bot/README.md](bot/README.md) (commands, group chats, SafeJobs Patrol) · [backend/README.md](backend/README.md) (API) · [frontend/README.md](frontend/README.md) (dashboard, deploying)
+
+### B. Rebuild the data
 
 **1. Install** (once):
 ```bash
@@ -177,13 +229,20 @@ python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --seed 42 -
 - [x] Found 26 real money mule cases (police and news)
 - [x] Generated and cleaned mule (RED) and grey-zone (AMBER) examples with Adaption Invent
 - [x] One standard data file (`SCHEMA.md`) + train/val/test splits + first baseline
-- [ ] Team hand-labels the 133 ads in `needs_human_label.csv` (adds real GREEN/AMBER to the test set)
+- [ ] Team hand-labels the 133 ads in `needs_human_label.csv` (would add real GREEN/AMBER ads to the test set; none labelled yet)
 - [x] 20 real love scam cases added (`scam_type = love_scam`)
 - [x] Love scam training chats added (605 after removing near-duplicates)
-- [ ] Train the MuleCheck model with Adaption
-- [x] Website: checker (text + screenshots), SafeJobs, Live Reports, Results
-- [x] Telegram bot (text + screenshots, report button, practice mode)
-- [x] Shared reports database + Live Reports dashboard
+- [x] Train and test the MuleCheck model (TF-IDF + logistic regression, v3 data): 39 of 46 real cases, 0 false alarms on 158 real ads
+- [x] Harder training data (v2) and everyday chat (v3) to stop false alarms
+- [ ] Improve love scam detection (13 of 20 real cases today)
+- [x] Telegram bot (text + screenshots, report button, practice mode, `/jobs`, `/help`)
+- [x] Bot in group chats (quiet, only warns on RED)
+- [x] SafeJobs channel + Patrol (`bot/patrol.py`)
+- [x] Shared reports database + "seen before" warnings
+- [x] Live dashboard website (reported senders, latest reports, test results)
+- [x] Online deployment: one Streamlit Community Cloud app runs the dashboard and the bot together
+- [x] Privacy: the public dashboard hides phone numbers in reports
+- [ ] Keep it online after the hackathon (free apps sleep when unused)
 
 ---
 

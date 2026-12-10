@@ -18,6 +18,7 @@ import pandas as pd
 import streamlit as st
 
 from ui import badge, esc, icon, link_button, msg, page_setup, section, table
+from backend.reports import PHONE_RE   # ui.py puts the repo root on the path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 METRICS = os.path.join(ROOT, "models", "metrics.json")
@@ -46,6 +47,16 @@ def ago(iso: str) -> str:
         if s >= size:
             n = s // size
             return f"{n} {unit}{'s' if n > 1 and unit != 'min' else ''} ago"
+
+
+# Privacy: the database keeps full reports (so "seen before" can match repeat scams),
+# but this public page never shows phone numbers, in the text or as a "sender".
+def is_phone(handle: str) -> bool:
+    return handle.startswith("+65")
+
+
+def hide_phones(text: str) -> str:
+    return PHONE_RE.sub("[phone hidden]", text)
 
 
 def group_reports(recent: list) -> list:
@@ -80,11 +91,15 @@ def report_card(r: dict) -> str:
             f"<span class='m'>{icon('send', 13)}via {esc(str(r['channel']).capitalize())}</span>"]
     if r["times"] > 1:
         meta.append(f"<span class='m hot'>{icon('repeat', 13)}Reported {r['times']} times</span>")
-    text = r["text"].strip()
+    text = hide_phones(r["text"].strip())
     text = text[:280] + ("…" if len(text) > 280 else "")
-    if r["handles"]:
+    names = sorted(h for h in r["handles"] if not is_phone(h))
+    if names:
         sender = ("<div class='mc-sender'>" + icon("user", 14) + "<span>Reported sender</span>"
-                  + "".join(f"<b>{esc(h)}</b>" for h in sorted(r["handles"])) + "</div>")
+                  + "".join(f"<b>{esc(h)}</b>" for h in names) + "</div>")
+    elif r["handles"]:
+        sender = ("<div class='mc-sender none'>" + icon("user", 14)
+                  + "<span>Sender's phone number hidden for privacy</span></div>")
     else:
         sender = ("<div class='mc-sender none'>" + icon("user", 14)
                   + "<span>No username: this message was pasted, not forwarded</span></div>")
@@ -150,9 +165,10 @@ def live():
     with left:
         html(section("flag", "Reported sender usernames",
                      "Recruiters and love-scam senders named in reports. Anyone who checks a "
-                     "message from them is warned."))
-        if stats["top_handles"]:
-            top = pd.DataFrame(stats["top_handles"])
+                     "message from them is warned. Phone numbers are counted but never shown."))
+        named = [h for h in stats["top_handles"] if not is_phone(h["handle"])]
+        if named:
+            top = pd.DataFrame(named)
             top["last_seen"] = top["last_seen"].map(ago) if "last_seen" in top else ""
             table(top[["handle", "n", "last_seen"]], column_config={
                 "handle": st.column_config.TextColumn("Sender"),
