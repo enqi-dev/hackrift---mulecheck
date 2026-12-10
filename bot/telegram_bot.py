@@ -310,8 +310,10 @@ def build_app(token: str) -> Application:
     app.add_handler(CommandHandler("practice", practice))
     app.add_handler(CommandHandler("jobs", jobs))
     app.add_handler(CommandHandler("stop", stop))
-    app.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, on_photo))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
+    # New messages only: edited messages and channel posts arrive without update.message
+    new = filters.UpdateType.MESSAGE
+    app.add_handler(MessageHandler((filters.PHOTO | filters.Document.IMAGE) & new, on_photo))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND & new, on_text))
     app.add_handler(CallbackQueryHandler(on_button))
     app.add_error_handler(on_error)
     return app

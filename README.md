@@ -99,7 +99,8 @@ Running `python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --
 
 ### Privacy
 - Only **public** Telegram channels were read, slowly, and we never posted or messaged anyone
-- Phone numbers → `[PHONE]`; real Telegram handles → `[HANDLE]`
+- Phone numbers → `[PHONE]`; real Telegram handles → `[HANDLE]` (in our dataset)
+- User reports: the live dashboard never shows phone numbers, in the message or as a sender. The full report stays in the database only, so "seen before" can still recognise repeat scams.
 - API keys and Telegram login files are **never** uploaded (see `.gitignore`)
 
 ---
@@ -168,6 +169,13 @@ python scripts/make_schema_file.py       # 3. clean + combine -> data/final/mule
 python scripts/prepare_data.py data/final/mulecheck_data.csv data/ml --seed 42 --baseline   # 4. random split + ML file
 ```
 **Only want to train a model?** Use `data/ml/mulecheck_ml_ready.csv`, which is already split. No keys needed.
+
+**Run the bot and dashboard:** see [bot/README.md](bot/README.md) and [frontend/README.md](frontend/README.md) (including how to deploy online).
+
+> **Running it online (demo day)**
+> - Only **one** copy of the bot may run. While the Streamlit app is live, don't run `bot/telegram_bot.py` on any laptop.
+> - After pushing to `main`, open Streamlit Cloud → **Manage app → Reboot app**, so the bot picks up the new code and doesn't start twice. Avoid pushing during judging.
+> - Free apps sleep when nobody visits, and the bot then stops replying. Open the link before the demo and every few hours.
 
 ---
 
