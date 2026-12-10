@@ -7,7 +7,7 @@ Youth forward a job ad or chat (or send a **screenshot**) to the bot and get:
 | Command | What it does |
 |---|---|
 | *(forward / paste / screenshot)* | Check the message |
-| `/jobs` or `/jobs event` | Real part-time jobs, already checked (same feed as the SafeJobs page) |
+| `/jobs` or `/jobs event` | Real part-time jobs, already checked (the same feed as the SafeJobs channel) |
 | `/practice` | Chat with a fake recruiter, then see the tricks they used |
 | `/help` | Already said yes? What to do now |
 | `/stop` | Leave practice mode |
@@ -30,12 +30,13 @@ No server or public URL needed (it polls Telegram). Only **one** copy of the bot
 
 ## How it fits with the website
 ```
-Telegram bot ─┐                                   ┌─ Website: Check page (+ screenshot upload, Report button)
-              ├─► backend/service.py ─► data/reports.db ◄─┤
-FastAPI API ──┘   (same engine)        (shared reports)   └─ Website: 📡 Live Reports (refreshes every 5 s)
+Telegram bot ─┐
+              ├─► backend/service.py ─► data/reports.db ─► Live dashboard (frontend/, refreshes every 5 s)
+FastAPI API ──┘   (same engine)        (shared reports)
 ```
-A report made in Telegram shows up on the **Live Reports** page within 5 seconds, and makes the
-next check of the same (or a reworded) message say *"Seen before"*.
+A report made in Telegram shows up on the dashboard within 5 seconds, and makes the next check of
+the same (or a reworded) message say *"Seen before"*. Reports are saved on the laptop running the
+bot, so run the dashboard (`python -m streamlit run frontend/app.py`) on that same laptop.
 
 ## Group chats (optional)
 Add the bot to a group. It stays silent unless a message is **RED**.
@@ -44,7 +45,7 @@ For it to read group messages: @BotFather → `/setprivacy` → choose the bot �
 ## Demo script
 1. Forward the "concert crew $500/week" ad → 🔴 RED + timeline → tap **📣 Report it**.
 2. Forward a reworded copy → *"👥 Seen before: reported 1 time"* + *"🚩 @handle was reported"*.
-3. Show the **📡 Live Reports** page on the laptop: the report and the handle appear live.
+3. Show the dashboard on the laptop: the report and the sender's username appear within 5 seconds.
 
 ## Privacy
 Reported messages are stored in `data/reports.db` (git-ignored). The bot never messages anyone

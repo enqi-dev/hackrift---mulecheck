@@ -16,8 +16,8 @@ The decision logic (RED / AMBER / GREEN) is in `MuleCheckEngine.check()`. The mo
 | Part | What to do |
 |---|---|
 | **Backend** | Nothing new. `pip install -r backend/requirements.txt`, then `uvicorn backend.main:app --port 8000`. `POST /check {"text": "..."}` returns the contract in `frontend/api_client.py`. `GET /health` should show `training_rows: 3473` (it trains on `data/final/mulecheck_data.csv` plus the synthetic rows in `data/ml/mulecheck_ml_ready_v3.csv`). |
-| **Website** | Set `MULECHECK_API_URL=http://localhost:8000` and run `streamlit run frontend/app.py`. With no URL it loads the engine itself. |
-| **Telegram bot** | Lives in PR #3 (`bot/`). It calls the same engine, or the API if `MULECHECK_API_URL` is set. |
+| **Website** | `python -m streamlit run frontend/app.py` (the live dashboard). With no `MULECHECK_API_URL` it loads the engine itself. |
+| **Telegram bot** | `bot/telegram_bot.py`. It uses the same engine through `backend/service.py`. |
 | **Check it works** | `python scripts/eval_engine.py` (needs pandas and scikit-learn). It prints RED/AMBER/GREEN counts on held-out sets. Expect benign chat ~0 RED and real cases ~36 of 46 RED. |
 | **No-install check** | `python scripts/predict.py "some ad text"` scores text with the saved reference model `results/v3/model.json`. |
 

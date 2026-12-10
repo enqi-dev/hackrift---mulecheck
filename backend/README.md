@@ -22,21 +22,19 @@ uvicorn backend.main:app --reload --port 8000
 ```
 Check it at http://localhost:8000/docs
 
-**Terminal 2: frontend**
+**Terminal 2: dashboard** (from the repo root)
 Windows (Command Prompt):
 ```
 set MULECHECK_API_URL=http://localhost:8000
-cd frontend
-streamlit run app.py
+python -m streamlit run frontend/app.py
 ```
 Mac / Linux:
 ```
 export MULECHECK_API_URL=http://localhost:8000
-cd frontend
-streamlit run app.py
+python -m streamlit run frontend/app.py
 ```
 
-If the "mock" warning disappears in the app, it's using the real checker.
+You don't need the API for the demo: without `MULECHECK_API_URL` the dashboard loads the checker itself.
 
 ## Extra fields
 Besides the agreed `/check` contract, the backend also returns `behaviours`, `model_probability` and `similar_real_case`. The frontend can ignore them, or show the real case as proof.
@@ -45,6 +43,6 @@ Besides the agreed `/check` contract, the backend also returns `behaviours`, `mo
 - `POST /report` `{"text": ..., "handle": optional}` adds a user report to `data/reports.db`.
 - `/check` also returns `reports_total`, `reports_7d`, `handles` and `handle_reports` from that database
   (matched by character n-grams, so reworded copies still count).
-- `GET /stats` gives the numbers for the **Live Reports** page.
+- `GET /stats` gives the numbers for the live dashboard (counts, reported senders, latest reports).
 - `backend/ocr.py` reads screenshots (needs Tesseract: `brew install tesseract`).
 - The Telegram bot (`bot/telegram_bot.py`) uses the same `backend/service.py`, so it shares all of this.
